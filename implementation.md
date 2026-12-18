@@ -89,6 +89,8 @@ Read CLAUDE.md, implementation.md and docs/progress.md, then continue Part B fro
 | B7 App | `scaffold-feature-module`, `flutter-architecture`, `app-startup-and-bootstrap`, `state-management-riverpod`, `widget-composition`, `navigation-and-routing`, `forms-and-input`, `ui-states-and-feedback`, `persistence-drift`, `run-migration`, `service-boundary-and-native`, `local-notifications-scheduler`, `data-export-and-restore`, `flutter-performance`, `run-codegen` |
 | B8 Dashboard | `adaptive-layout`, `navigation-and-routing`, `ui-states-and-feedback` |
 | B9 Tools | `seeded-determinism-and-golden-vectors`, `testing-strategy` |
+| B9.1 F12 | `scaffold-feature-module`, `state-management-riverpod`, `ui-states-and-feedback`, `forms-and-input`, `i18n-rtl-l10n`, `async-safety` |
+| B9.2 F13 | `widget-composition`, `i18n-rtl-l10n`, `accessibility-as-code`, `testing-strategy` |
 | B10 CI | `ci-pipeline-and-gates`, `run-goldens-rebaseline` |
 | B12 | `design-review-workflow`, `release-and-store-shipping` |
 | Not needed | `ads-and-iap-monetization`, `custom-canvas-and-gestures` |
@@ -250,6 +252,40 @@ Linking is **patient-initiated** (invite code). Clinician accounts are created b
   - Idle timeout 15 min; cookie-based auth on web.
 
 **F11 Safety checks:** see A8.3. These run on every reconcile and every plan change.
+
+**F12 "I don't plan to take this" (patient-reported decline)**
+- The patient can say they don't plan to take an active plan item (keep / change / start), with a reason: side effects, cost, don't think I need it, other (optional note).
+- It **never changes the plan**: MedBridge still shows the clinician's plan. The decline is the patient's own report, sent to the care team, who decide what to do.
+- Before saving, the app shows one calm caution: some medicines are unsafe to stop suddenly; the care team will be told and will contact you.
+- On save:
+  - An auto Question goes to the care team ("I don't plan to take X. Reason: …").
+  - A caregiver alert (type `med_declined`, amber). Push text has no drug name (same rule as F7).
+  - The item's reminders and missed-dose alerts stop (F5): its schedule is inactive while the decline stands.
+- The patient can undo ("I'll take it again"): reminders resume. The Question stays, so the care team keeps the history.
+- Only the patient can decline; caregivers see it read-only. Clinicians see it on the plan view and in the patient list.
+- **Care-team response** (dashboard, on the declined item; one response per decline, the latest wins):
+  - **Ask to keep taking** (any clinical role; a reason is required). The reason answers the linked Question. The patient's card shows "Your care team asks you to keep taking this: …" with "OK, I'll take it", which undoes the decline. The care team can only *ask*; it never undoes the patient's decline itself.
+  - **Agree to stop** (pharmacist only, because it changes the plan): the item becomes Stopped on the plan (same rules as `editItem`), the decline is closed, and the Question is answered (optional note).
+  - **Mark as contacted** (any clinical role; optional note): the decline stays, the Question is answered, and the patient sees "Your care team has seen this."
+  - The patient list counts only declines still waiting for a response.
+- **AC:**
+  - The plan row, its action and the A8 results are unchanged by a decline.
+  - Today shows the item as "You chose not to take this. Your care team was told." and no due doses for it.
+  - Every decline, undo and care-team response is audit-logged.
+  - Only "Agree to stop" changes the plan, and only a pharmacist can do it.
+  - Same behaviour on the server and the browser-demo server (parity tests).
+
+**F13 Medicines grouped by use (My meds)**
+- My meds groups the medicines by what they are often used for, in plain words: Blood pressure, Cholesterol, Blood sugar (diabetes), Blood thinners, Water pills, Pain, Breathing, …, Other medicines.
+- The group comes from the item's ATC classes (`PlanItem.classIds`, already prefetched for row 9). A row saved without classes falls back to the lexicon's classes for its ingredients; nothing known → "Other medicines".
+- One ingredient often carries the classes of combination products too (aspirin B01AC + N02BA; amlodipine C08CA + C10BX). A fixed **priority table** (`medGroupPrefixes` in `med_core`) picks one group: the first row with a matching ATC prefix wins.
+- Cancer classes (L01) have no group on purpose: the same medicine is often used for something else, and a wrong label would frighten the patient.
+- **Display only:** groups never feed reconciliation, safety checks, schedules or alerts.
+- **AC:**
+  - Red results stay first in their own "needs attention" list (A13.2 #2); the rest follow by group in a fixed order. Plan order is kept inside each group.
+  - One line under the header says the grouping is by common use and may differ for the patient.
+  - Each group header is icon + words and is a screen-reader heading. EN + ES strings (ES draft).
+  - The dashboard plan view (F10) uses the same groups and headers; each item keeps its source line beside it.
 
 ## A6. Medical notation
 
@@ -507,10 +543,10 @@ fields:
 | `plan` | `uploadDraft`, `confirm`, `get`, `verify`*, `editItem`* |
 | `scan` | `submit(Scan) → ReconResult` (server re-runs reconcile), `history` |
 | `rx` | `byNdc`, `approximate`, `classesFor`. RxNav proxy + `RxCache`, throttled ≤ 20 req/s |
-| `schedule` | `get`, `logDose` |
+| `schedule` | `get`, `logDose`, `decline`, `undoDecline`, `declines` (F12; `decline` / `undoDecline` patient only) |
 | `questions` | `list`, `add`, `answer`* |
 | `care` | `createInvite`, `acceptInvite`, `revoke`, `links` |
-| `dashboard` | `patients`*, `flagged`*, `summary`* |
+| `dashboard` | `patients`*, `flagged`*, `summary`*, `respondDecline`* (F12; `agree_stop` pharmacist only) |
 | `alerts` | `ack`; dispatcher = Serverpod future call every 15 min |
 
 \* clinician roles only. Every method checks `CareLink` scope; every PHI read/write writes `AuditLog`.
@@ -593,11 +629,11 @@ fields:
 | **Confirm** | Big name + strength, with **Tall Man lettering** for confusable names (hydr**OXY**zine / hydr**ALA**ZINE) · *"Is this your medicine?"* · Yes / Not this one |
 | **LASA choice** | Two cards side by side (stacked at large text) with the differing letters highlighted · pick one or "Neither" |
 | **Result** | Full-screen card: large status icon + word · one-sentence instruction · *"From your discharge papers:"* quote · Read aloud · Add to my questions · Scan next. Stop / Duplicate also get the checkbox *"I've set this bottle aside"* (logged; shown to the caregiver). Optional tip *"Write STOP on the cap"*, pending clinical-team approval |
-| **My meds** | "4 of 6 bottles checked" · rows with status chip + "Scanned ✓" / "Not scanned yet" · details: plain-language directions, schedule, what changed |
+| **My meds** | "4 of 6 bottles checked" · red items first, then the rest grouped by use (F13: "Blood pressure", "Cholesterol", …) · rows with status chip + "Scanned ✓" / "Not scanned yet" · details: plain-language directions, schedule, what changed |
 | **Questions** | "Added for you" badge on auto items · big "Add a question" with mic (speech-to-text) · "Share with my doctor" → PDF preview |
 | **Care team** | Invite by code + share sheet · list with role + Remove · alert settings in plain words |
 | **Settings** | Text size, language, read-aloud speed, theme (light / dark / high contrast), notifications, sign out |
-| **Dashboard (web)** | NavigationRail · patient table sorted red-first, with count badges that include text · master-detail plan verify (source lines left, editable items right) · keyboard shortcuts J / K (next / prev) and V (verify) · density toggle · same severity tokens as mobile |
+| **Dashboard (web)** | NavigationRail · patient table sorted red-first, with count badges that include text · master-detail plan verify (source lines left, editable items right, grouped by use as in F13) · keyboard shortcuts J / K (next / prev) and V (verify) · density toggle · same severity tokens as mobile |
 
 ### A13.5 Feedback and states
 - **Loading:** content-shaped skeletons after a 300 ms delay; scanning shows progress, never a bare spinner.
@@ -886,6 +922,27 @@ Both tools live in one workspace package, `medbridge/tools` (`med_tools`, Dart C
 - `synth_avs --images` also renders AVS pages and label PNGs (cylinder warp, glare, blur) from the same truth; a local OCR (e.g. Tesseract) turns them into the same OCR-export JSON for `eval`.
 
 - **Done when:** from `medbridge/`, `dart run tools/bin/synth_avs.dart && dart run tools/bin/eval.dart` prints all A12 technical metrics over the generated set; silent-wrong = 0; `tools/tool/check.sh` passes.
+
+## B9.1 F12: "I don't plan to take this"
+- **Server:**
+  - New table `MedDecline` (`patientId`, `planItemId`, `reason`, `note?`, `questionId?`, `createdAt`, `undoneAt?`) and a migration.
+  - `schedule.decline` / `undoDecline` / `declines`. `PlanRepository.syncSchedules` keeps a declined item's schedule inactive, so a pharmacist edit can't silently restart its reminders.
+  - `PcpSummary.declines` and `PatientSummary.declinedCount` feed the dashboard.
+- **Browser-demo server:** the same three methods, with parity tests.
+- **App:**
+  - My meds card: "I don't plan to take this" → reason sheet → caution → save. The card then shows the decline and "I'll take it again".
+  - Today: no due doses for the item, plus a short notice.
+  - EN + ES strings (ES is a draft pending translator review, as in A6.6).
+- **Dashboard:** the plan view marks declined items with the reason; the patient list shows a declined count.
+- **Care-team response:** `MedDecline` gains `response` (`keep_taking` | `agree_stop` | `contacted`), `responseNote`, `respondedBy`, `respondedAt` and `closedAt` (set by `agree_stop`), plus a migration. `dashboard.respondDecline` answers the linked Question. The dashboard gets three buttons on a declined item, and the app card shows the response ("OK, I'll take it" for `keep_taking`).
+- **Done when:** server tests (decline → Question + alert + inactive schedule; undo → active again; caregiver/clinician can't decline; pharmacist edit keeps it inactive) and demo parity tests pass; app and dashboard analyze clean and their tests pass; `tool/test_all.sh` is green.
+
+## B9.2 F13: medicines grouped by use
+- **`med_core`:** `MedGroup` (display order) and `medGroupOf(classIds)` over the priority table `medGroupPrefixes`. Pure; no I/O.
+- **`med_ui`:** `MedGroupView` (icon + label) and EN + ES strings for every group, plus the "often used for" note.
+- **App:** My meds shows the red items first, then a header per non-empty group. Rows without classes use the lexicon fallback.
+- **Dashboard:** the plan view shows a header per non-empty group (same `SectionHeader` from `med_ui`), source line ↔ item pairs unchanged.
+- **Done when:** `med_core` tests pin the group of the golden-scenario medicines and of the multi-class cases (aspirin, amlodipine, simvastatin, ibuprofen, prednisone, amoxicillin); `med_ui` tests check every group has its own label in EN and ES; app tests check red-first then group order; a dashboard test checks the group order on the plan view; `tool/test_all.sh` is green.
 
 ## B10. End-to-end golden scenario + CI
 **Synthetic patient "R. Doe, 78".**

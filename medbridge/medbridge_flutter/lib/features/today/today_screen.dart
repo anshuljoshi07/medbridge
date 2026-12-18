@@ -89,6 +89,12 @@ class _TodayBody extends ConsumerWidget {
     final prn = schedule
         .where((v) => v.schedule.prn && v.schedule.active)
         .toList();
+    final declines =
+        ref.watch(declinesProvider).value ?? const <int, MedDecline>{};
+    final declined = [
+      for (final v in schedule)
+        if (declines.containsKey(v.item.id)) v.item,
+    ];
     String detail(PlanItemRow item) {
       final c = itemToCore(item);
       return c.sig == null
@@ -156,6 +162,18 @@ class _TodayBody extends ConsumerWidget {
               child: ListTile(
                 title: Text(v.item.name),
                 subtitle: Text(l.asNeeded),
+              ),
+            ),
+          // F12: declined items have no due doses; say why they're missing.
+          for (final item in declined)
+            Card(
+              child: ListTile(
+                leading: Icon(
+                  Icons.do_not_disturb_on_outlined,
+                  color: MedColors.of(context).amber,
+                ),
+                title: Text(item.name),
+                subtitle: Text(l.declinedNotice),
               ),
             ),
         ],

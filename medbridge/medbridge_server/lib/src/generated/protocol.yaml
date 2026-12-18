@@ -30,6 +30,7 @@ dashboard:
   - flagged:
   - summary:
   - resolveFlag:
+  - respondDecline:
 patient:
   - me:
   - register:
@@ -59,3 +60,6 @@ scan:
 schedule:
   - get:
   - logDose:
+  - decline:
+  - undoDecline:
+  - declines:

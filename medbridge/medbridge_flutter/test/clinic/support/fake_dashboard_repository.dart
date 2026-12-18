@@ -19,8 +19,9 @@ abstract final class B10 {
     String action,
     String name,
     String strength,
-    String sig,
-  ) => PlanItemRow(
+    String sig, [
+    String classIdsJson = '[]',
+  ]) => PlanItemRow(
     id: id,
     planId: planId,
     itemKey: 'i$id',
@@ -33,20 +34,29 @@ abstract final class B10 {
     sigRaw: sig,
     src: '$name $strength tablet  $sig',
     conf: 0.95,
+    classIdsJson: classIdsJson,
   );
 
   static final items = [
-    item(1, 'start', 'losartan', '50 mg', 'Take 1 tab PO daily'),
-    item(2, 'stop', 'lisinopril', '10 mg', ''),
+    item(1, 'start', 'losartan', '50 mg', 'Take 1 tab PO daily', '["C09CA"]'),
+    item(2, 'stop', 'lisinopril', '10 mg', '', '["C09AA"]'),
     item(
       3,
       'change',
       'metoprolol succinate ER',
       '25 mg',
       'Take 1 tab PO daily',
+      '["C07AB","C07FB"]',
     ),
-    item(4, 'keep', 'atorvastatin', '40 mg', 'Take 1 tab PO QHS'),
-    item(5, 'hold', 'metformin', '500 mg', 'Take 1 tab PO BID'),
+    item(
+      4,
+      'keep',
+      'atorvastatin',
+      '40 mg',
+      'Take 1 tab PO QHS',
+      '["C10AA","C10BX"]',
+    ),
+    item(5, 'hold', 'metformin', '500 mg', 'Take 1 tab PO BID', '["A10BA"]'),
   ];
 
   static ScanHistoryEntry scan(
@@ -122,6 +132,32 @@ class FakeDashboardRepository implements DashboardRepository {
   final Map<int, String> resolved = {};
   final List<(int, PlanItemInput)> edits = [];
 
+  /// Standing F12 declines ("I don't plan to take this").
+  final List<MedDecline> declines = [];
+
+  /// F12 care-team responses sent: (declineId, response, note).
+  final List<(int, String, String?)> responses = [];
+
+  @override
+  Future<void> respondDecline(
+    int declineId,
+    String response, {
+    String? note,
+  }) async {
+    responses.add((declineId, response, note));
+    final i = declines.indexWhere((d) => d.id == declineId);
+    final updated = declines[i].copyWith(
+      response: response,
+      responseNote: note,
+      closedAt: response == 'agree_stop' ? DateTime.utc(2026, 12, 18) : null,
+    );
+    if (response == 'agree_stop') {
+      declines.removeAt(i);
+    } else {
+      declines[i] = updated;
+    }
+  }
+
   @override
   Listenable get authChanges => auth;
 
@@ -150,6 +186,7 @@ class FakeDashboardRepository implements DashboardRepository {
       openQuestions: questions
           .where((q) => q.status == QuestionStatus.open)
           .length,
+      declinedCount: declines.where((d) => d.response == null).length,
     ),
     PatientSummary(
       patientId: 2,
@@ -193,6 +230,7 @@ class FakeDashboardRepository implements DashboardRepository {
     ),
     history: B10.history,
     questions: questions,
+    declines: declines,
   );
 
   @override

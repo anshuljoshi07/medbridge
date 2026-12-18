@@ -1332,6 +1332,342 @@ abstract class MedL10n {
   /// In en, this message translates to:
   /// **'Reading the label… {percent}%'**
   String scanReadingPercent(int percent);
+
+  /// No description provided for @declineButton.
+  ///
+  /// In en, this message translates to:
+  /// **'I don\'t plan to take this'**
+  String get declineButton;
+
+  /// No description provided for @declineTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Why don\'t you plan to take it?'**
+  String get declineTitle;
+
+  /// No description provided for @declineReasonSideEffects.
+  ///
+  /// In en, this message translates to:
+  /// **'Side effects'**
+  String get declineReasonSideEffects;
+
+  /// No description provided for @declineReasonCost.
+  ///
+  /// In en, this message translates to:
+  /// **'It costs too much'**
+  String get declineReasonCost;
+
+  /// No description provided for @declineReasonNotNeeded.
+  ///
+  /// In en, this message translates to:
+  /// **'I don\'t think I need it'**
+  String get declineReasonNotNeeded;
+
+  /// No description provided for @declineReasonOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Something else'**
+  String get declineReasonOther;
+
+  /// No description provided for @declineNoteHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Anything else for your care team? (optional)'**
+  String get declineNoteHint;
+
+  /// No description provided for @declineCaution.
+  ///
+  /// In en, this message translates to:
+  /// **'Some medicines are not safe to stop all at once. Your care team will be told and will contact you.'**
+  String get declineCaution;
+
+  /// No description provided for @declineConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Tell my care team'**
+  String get declineConfirm;
+
+  /// No description provided for @declineSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Your care team was told.'**
+  String get declineSaved;
+
+  /// No description provided for @declinedNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'You chose not to take this. Your care team was told.'**
+  String get declinedNotice;
+
+  /// No description provided for @declinedReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason: {reason}'**
+  String declinedReason(String reason);
+
+  /// No description provided for @declineUndo.
+  ///
+  /// In en, this message translates to:
+  /// **'I\'ll take it again'**
+  String get declineUndo;
+
+  /// No description provided for @declineUndone.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders are back on.'**
+  String get declineUndone;
+
+  /// No description provided for @dashDeclined.
+  ///
+  /// In en, this message translates to:
+  /// **'Patient chose not to take this: {reason}'**
+  String dashDeclined(String reason);
+
+  /// No description provided for @dashDeclinedCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 medicine declined} other{{count} medicines declined}}'**
+  String dashDeclinedCount(int count);
+
+  /// No description provided for @dashAskKeepTaking.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask to keep taking'**
+  String get dashAskKeepTaking;
+
+  /// No description provided for @dashAgreeStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Agree to stop'**
+  String get dashAgreeStop;
+
+  /// No description provided for @dashMarkContacted.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark as contacted'**
+  String get dashMarkContacted;
+
+  /// No description provided for @dashKeepTakingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask the patient to keep taking it'**
+  String get dashKeepTakingTitle;
+
+  /// No description provided for @dashKeepTakingField.
+  ///
+  /// In en, this message translates to:
+  /// **'Why should they keep taking it? The patient sees this.'**
+  String get dashKeepTakingField;
+
+  /// No description provided for @dashAgreeStopTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop this medicine on the plan?'**
+  String get dashAgreeStopTitle;
+
+  /// No description provided for @dashAgreeStopBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The plan will say Stopped and the patient will be told.'**
+  String get dashAgreeStopBody;
+
+  /// No description provided for @dashNoteOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Note for the patient (optional)'**
+  String get dashNoteOptional;
+
+  /// No description provided for @dashSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send'**
+  String get dashSend;
+
+  /// No description provided for @dashResponseKeep.
+  ///
+  /// In en, this message translates to:
+  /// **'Care team asked to keep taking: {note}'**
+  String dashResponseKeep(String note);
+
+  /// No description provided for @dashResponseContacted.
+  ///
+  /// In en, this message translates to:
+  /// **'Care team marked this as contacted'**
+  String get dashResponseContacted;
+
+  /// No description provided for @dashResponded.
+  ///
+  /// In en, this message translates to:
+  /// **'Response sent.'**
+  String get dashResponded;
+
+  /// No description provided for @declineCareTeamKeep.
+  ///
+  /// In en, this message translates to:
+  /// **'Your care team asks you to keep taking this: {note}'**
+  String declineCareTeamKeep(String note);
+
+  /// No description provided for @declineAcceptKeep.
+  ///
+  /// In en, this message translates to:
+  /// **'OK, I\'ll take it'**
+  String get declineAcceptKeep;
+
+  /// No description provided for @declineCareTeamSeen.
+  ///
+  /// In en, this message translates to:
+  /// **'Your care team has seen this.'**
+  String get declineCareTeamSeen;
+
+  /// No description provided for @groupBloodPressure.
+  ///
+  /// In en, this message translates to:
+  /// **'Blood pressure'**
+  String get groupBloodPressure;
+
+  /// No description provided for @groupHeart.
+  ///
+  /// In en, this message translates to:
+  /// **'Heart'**
+  String get groupHeart;
+
+  /// No description provided for @groupWaterPills.
+  ///
+  /// In en, this message translates to:
+  /// **'Water pills (extra fluid)'**
+  String get groupWaterPills;
+
+  /// No description provided for @groupCholesterol.
+  ///
+  /// In en, this message translates to:
+  /// **'Cholesterol'**
+  String get groupCholesterol;
+
+  /// No description provided for @groupBloodSugar.
+  ///
+  /// In en, this message translates to:
+  /// **'Blood sugar (diabetes)'**
+  String get groupBloodSugar;
+
+  /// No description provided for @groupBloodThinner.
+  ///
+  /// In en, this message translates to:
+  /// **'Blood thinners (prevent clots)'**
+  String get groupBloodThinner;
+
+  /// No description provided for @groupPain.
+  ///
+  /// In en, this message translates to:
+  /// **'Pain'**
+  String get groupPain;
+
+  /// No description provided for @groupBreathing.
+  ///
+  /// In en, this message translates to:
+  /// **'Breathing'**
+  String get groupBreathing;
+
+  /// No description provided for @groupInfection.
+  ///
+  /// In en, this message translates to:
+  /// **'Infections'**
+  String get groupInfection;
+
+  /// No description provided for @groupThyroid.
+  ///
+  /// In en, this message translates to:
+  /// **'Thyroid'**
+  String get groupThyroid;
+
+  /// No description provided for @groupSteroids.
+  ///
+  /// In en, this message translates to:
+  /// **'Steroids (calm swelling)'**
+  String get groupSteroids;
+
+  /// No description provided for @groupMood.
+  ///
+  /// In en, this message translates to:
+  /// **'Mood, worry and sleep'**
+  String get groupMood;
+
+  /// No description provided for @groupNerves.
+  ///
+  /// In en, this message translates to:
+  /// **'Brain and nerves'**
+  String get groupNerves;
+
+  /// No description provided for @groupAllergy.
+  ///
+  /// In en, this message translates to:
+  /// **'Allergies'**
+  String get groupAllergy;
+
+  /// No description provided for @groupVitamins.
+  ///
+  /// In en, this message translates to:
+  /// **'Vitamins and minerals'**
+  String get groupVitamins;
+
+  /// No description provided for @groupBones.
+  ///
+  /// In en, this message translates to:
+  /// **'Bones'**
+  String get groupBones;
+
+  /// No description provided for @groupGout.
+  ///
+  /// In en, this message translates to:
+  /// **'Gout'**
+  String get groupGout;
+
+  /// No description provided for @groupBladder.
+  ///
+  /// In en, this message translates to:
+  /// **'Bladder and prostate'**
+  String get groupBladder;
+
+  /// No description provided for @groupHormones.
+  ///
+  /// In en, this message translates to:
+  /// **'Hormones'**
+  String get groupHormones;
+
+  /// No description provided for @groupImmune.
+  ///
+  /// In en, this message translates to:
+  /// **'Immune system'**
+  String get groupImmune;
+
+  /// No description provided for @groupStomach.
+  ///
+  /// In en, this message translates to:
+  /// **'Stomach and bowels'**
+  String get groupStomach;
+
+  /// No description provided for @groupEyes.
+  ///
+  /// In en, this message translates to:
+  /// **'Eyes'**
+  String get groupEyes;
+
+  /// No description provided for @groupSkin.
+  ///
+  /// In en, this message translates to:
+  /// **'Skin'**
+  String get groupSkin;
+
+  /// No description provided for @groupOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other medicines'**
+  String get groupOther;
+
+  /// No description provided for @groupNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Grouped by what each medicine is often used for. Yours may differ.'**
+  String get groupNote;
 }
 
 class _MedL10nDelegate extends LocalizationsDelegate<MedL10n> {

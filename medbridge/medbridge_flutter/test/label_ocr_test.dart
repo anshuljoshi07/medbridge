@@ -34,7 +34,9 @@ void main() {
     );
     final lines = labelLines(_noisyLabel);
     final d = parseLabel(
-      [OcrFrame([for (final l in lines) OcrLine(l)])],
+      [
+        OcrFrame([for (final l in lines) OcrLine(l)]),
+      ],
       lx,
       null,
       ShippedRules.ruleSet,
@@ -42,6 +44,9 @@ void main() {
     );
     expect(d.ings, contains('atorvastatin'));
     expect(d.strength?.display, '40 mg');
-    expect(d.sigRaw.toLowerCase(), contains('take 1 tablet by mouth at bedtime'));
+    expect(
+      d.sigRaw.toLowerCase(),
+      contains('take 1 tablet by mouth at bedtime'),
+    );
   });
 }

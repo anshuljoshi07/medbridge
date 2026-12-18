@@ -733,4 +733,193 @@ class MedL10nEs extends MedL10n {
   String scanReadingPercent(int percent) {
     return 'Leyendo la etiqueta… $percent%';
   }
+
+  @override
+  String get declineButton => 'No pienso tomar esta medicina';
+
+  @override
+  String get declineTitle => '¿Por qué no piensa tomarla?';
+
+  @override
+  String get declineReasonSideEffects => 'Efectos secundarios';
+
+  @override
+  String get declineReasonCost => 'Cuesta demasiado';
+
+  @override
+  String get declineReasonNotNeeded => 'Creo que no la necesito';
+
+  @override
+  String get declineReasonOther => 'Otra razón';
+
+  @override
+  String get declineNoteHint => '¿Algo más para su equipo de salud? (opcional)';
+
+  @override
+  String get declineCaution =>
+      'Algunas medicinas no se deben dejar de golpe. Avisaremos a su equipo de salud y se pondrán en contacto con usted.';
+
+  @override
+  String get declineConfirm => 'Avisar a mi equipo de salud';
+
+  @override
+  String get declineSaved => 'Su equipo de salud fue avisado.';
+
+  @override
+  String get declinedNotice =>
+      'Usted decidió no tomar esta medicina. Su equipo de salud fue avisado.';
+
+  @override
+  String declinedReason(String reason) {
+    return 'Razón: $reason';
+  }
+
+  @override
+  String get declineUndo => 'Sí la voy a tomar';
+
+  @override
+  String get declineUndone => 'Los recordatorios están activos otra vez.';
+
+  @override
+  String dashDeclined(String reason) {
+    return 'El paciente decidió no tomarla: $reason';
+  }
+
+  @override
+  String dashDeclinedCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count medicinas rechazadas',
+      one: '1 medicina rechazada',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get dashAskKeepTaking => 'Pedir que siga tomándola';
+
+  @override
+  String get dashAgreeStop => 'Aceptar suspenderla';
+
+  @override
+  String get dashMarkContacted => 'Marcar como contactado';
+
+  @override
+  String get dashKeepTakingTitle => 'Pedir al paciente que siga tomándola';
+
+  @override
+  String get dashKeepTakingField =>
+      '¿Por qué debe seguir tomándola? El paciente verá esto.';
+
+  @override
+  String get dashAgreeStopTitle => '¿Suspender esta medicina en el plan?';
+
+  @override
+  String get dashAgreeStopBody =>
+      'El plan dirá Suspendida y se avisará al paciente.';
+
+  @override
+  String get dashNoteOptional => 'Nota para el paciente (opcional)';
+
+  @override
+  String get dashSend => 'Enviar';
+
+  @override
+  String dashResponseKeep(String note) {
+    return 'El equipo pidió que siga tomándola: $note';
+  }
+
+  @override
+  String get dashResponseContacted => 'El equipo marcó esto como contactado';
+
+  @override
+  String get dashResponded => 'Respuesta enviada.';
+
+  @override
+  String declineCareTeamKeep(String note) {
+    return 'Su equipo de salud le pide que siga tomándola: $note';
+  }
+
+  @override
+  String get declineAcceptKeep => 'Está bien, la voy a tomar';
+
+  @override
+  String get declineCareTeamSeen => 'Su equipo de salud ya vio esto.';
+
+  @override
+  String get groupBloodPressure => 'Presión arterial';
+
+  @override
+  String get groupHeart => 'Corazón';
+
+  @override
+  String get groupWaterPills => 'Pastillas para el agua (exceso de líquido)';
+
+  @override
+  String get groupCholesterol => 'Colesterol';
+
+  @override
+  String get groupBloodSugar => 'Azúcar en la sangre (diabetes)';
+
+  @override
+  String get groupBloodThinner => 'Anticoagulantes (evitan coágulos)';
+
+  @override
+  String get groupPain => 'Dolor';
+
+  @override
+  String get groupBreathing => 'Respiración';
+
+  @override
+  String get groupInfection => 'Infecciones';
+
+  @override
+  String get groupThyroid => 'Tiroides';
+
+  @override
+  String get groupSteroids => 'Esteroides (calman la inflamación)';
+
+  @override
+  String get groupMood => 'Ánimo, preocupación y sueño';
+
+  @override
+  String get groupNerves => 'Cerebro y nervios';
+
+  @override
+  String get groupAllergy => 'Alergias';
+
+  @override
+  String get groupVitamins => 'Vitaminas y minerales';
+
+  @override
+  String get groupBones => 'Huesos';
+
+  @override
+  String get groupGout => 'Gota';
+
+  @override
+  String get groupBladder => 'Vejiga y próstata';
+
+  @override
+  String get groupHormones => 'Hormonas';
+
+  @override
+  String get groupImmune => 'Sistema inmunitario';
+
+  @override
+  String get groupStomach => 'Estómago e intestinos';
+
+  @override
+  String get groupEyes => 'Ojos';
+
+  @override
+  String get groupSkin => 'Piel';
+
+  @override
+  String get groupOther => 'Otras medicinas';
+
+  @override
+  String get groupNote =>
+      'Agrupadas según su uso más común. La suya puede ser distinta.';
 }

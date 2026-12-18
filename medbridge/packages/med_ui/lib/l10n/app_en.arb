@@ -396,5 +396,96 @@
         "type": "int"
       }
     }
-  }
+  },
+  "declineButton": "I don't plan to take this",
+  "declineTitle": "Why don't you plan to take it?",
+  "declineReasonSideEffects": "Side effects",
+  "declineReasonCost": "It costs too much",
+  "declineReasonNotNeeded": "I don't think I need it",
+  "declineReasonOther": "Something else",
+  "declineNoteHint": "Anything else for your care team? (optional)",
+  "declineCaution": "Some medicines are not safe to stop all at once. Your care team will be told and will contact you.",
+  "declineConfirm": "Tell my care team",
+  "declineSaved": "Your care team was told.",
+  "declinedNotice": "You chose not to take this. Your care team was told.",
+  "declinedReason": "Reason: {reason}",
+  "@declinedReason": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "declineUndo": "I'll take it again",
+  "declineUndone": "Reminders are back on.",
+  "dashDeclined": "Patient chose not to take this: {reason}",
+  "@dashDeclined": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "dashDeclinedCount": "{count, plural, =1{1 medicine declined} other{{count} medicines declined}}",
+  "@dashDeclinedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dashAskKeepTaking": "Ask to keep taking",
+  "dashAgreeStop": "Agree to stop",
+  "dashMarkContacted": "Mark as contacted",
+  "dashKeepTakingTitle": "Ask the patient to keep taking it",
+  "dashKeepTakingField": "Why should they keep taking it? The patient sees this.",
+  "dashAgreeStopTitle": "Stop this medicine on the plan?",
+  "dashAgreeStopBody": "The plan will say Stopped and the patient will be told.",
+  "dashNoteOptional": "Note for the patient (optional)",
+  "dashSend": "Send",
+  "dashResponseKeep": "Care team asked to keep taking: {note}",
+  "@dashResponseKeep": {
+    "placeholders": {
+      "note": {
+        "type": "String"
+      }
+    }
+  },
+  "dashResponseContacted": "Care team marked this as contacted",
+  "dashResponded": "Response sent.",
+  "declineCareTeamKeep": "Your care team asks you to keep taking this: {note}",
+  "@declineCareTeamKeep": {
+    "placeholders": {
+      "note": {
+        "type": "String"
+      }
+    }
+  },
+  "declineAcceptKeep": "OK, I'll take it",
+  "declineCareTeamSeen": "Your care team has seen this.",
+  "groupBloodPressure": "Blood pressure",
+  "groupHeart": "Heart",
+  "groupWaterPills": "Water pills (extra fluid)",
+  "groupCholesterol": "Cholesterol",
+  "groupBloodSugar": "Blood sugar (diabetes)",
+  "groupBloodThinner": "Blood thinners (prevent clots)",
+  "groupPain": "Pain",
+  "groupBreathing": "Breathing",
+  "groupInfection": "Infections",
+  "groupThyroid": "Thyroid",
+  "groupSteroids": "Steroids (calm swelling)",
+  "groupMood": "Mood, worry and sleep",
+  "groupNerves": "Brain and nerves",
+  "groupAllergy": "Allergies",
+  "groupVitamins": "Vitamins and minerals",
+  "groupBones": "Bones",
+  "groupGout": "Gout",
+  "groupBladder": "Bladder and prostate",
+  "groupHormones": "Hormones",
+  "groupImmune": "Immune system",
+  "groupStomach": "Stomach and bowels",
+  "groupEyes": "Eyes",
+  "groupSkin": "Skin",
+  "groupOther": "Other medicines",
+  "groupNote": "Grouped by what each medicine is often used for. Yours may differ."
 }

@@ -54,11 +54,14 @@ Future<FakeDashboardRepository> pumpApp(
   List<String> roles = const ['pharmacist'],
   Size size = const Size(1280, 900),
   bool failMe = false,
+  List<MedDecline> declines = const [],
 }) async {
   t.view.physicalSize = size;
   t.view.devicePixelRatio = 1;
   addTearDown(t.view.reset);
-  final repo = FakeDashboardRepository(roles: roles)..failMe = failMe;
+  final repo = FakeDashboardRepository(roles: roles)
+    ..failMe = failMe
+    ..declines.addAll(declines);
   await t.pumpWidget(
     ProviderScope(
       retry: (_, _) => null, // as in bootstrap()

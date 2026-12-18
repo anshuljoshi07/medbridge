@@ -487,5 +487,17 @@
   "groupEyes": "Eyes",
   "groupSkin": "Skin",
   "groupOther": "Other medicines",
-  "groupNote": "Grouped by what each medicine is often used for. Yours may differ."
+  "groupNote": "Grouped by what each medicine is often used for. Yours may differ.",
+  "pagePhoto": "Take or upload a photo of a page",
+  "pagePhotoHint": "Use a flat, sharp photo of one page in good light, or a picture file of it. The text read from it appears below: check it, then tap Add page. The photo never leaves this device.",
+  "pageReading": "Reading the page…",
+  "pageReadingPercent": "Reading the page… {percent}%",
+  "@pageReadingPercent": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "pagePhotoFailed": "Couldn't read the page. Try a flatter, sharper photo in good light, or type the text."
 }

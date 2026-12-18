@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:med_core/med_core.dart' as core;
 import 'package:med_ui/med_ui.dart';
 import 'package:medbridge/core/app_settings.dart';
+import 'package:medbridge/core/label_ocr/label_ocr.dart' as web_ocr;
 import 'package:medbridge/core/services.dart';
 import 'package:medbridge/core/services/device_services.dart';
 import 'package:medbridge/data/app_data.dart';
@@ -23,14 +24,40 @@ class _SilentHaptics implements HapticsService {
   Future<void> warning() async {}
 }
 
+/// Stands in for the browser's photo reader.
+class _FakeLabelOcr implements web_ocr.LabelOcr {
+  _FakeLabelOcr(this._next);
+  final web_ocr.OcrOutcome _next;
+  bool? cameraOnly;
+  int? maxSidePx;
+
+  @override
+  bool get available => true;
+
+  @override
+  Future<web_ocr.OcrOutcome> pickAndRead({
+    void Function()? onPicked,
+    void Function(double? progress)? onProgress,
+    bool cameraOnly = true,
+    int maxSidePx = 1600,
+  }) async {
+    this.cameraOnly = cameraOnly;
+    this.maxSidePx = maxSidePx;
+    if (_next is! web_ocr.OcrCancelled) onPicked?.call();
+    return _next;
+  }
+}
+
 Future<ProviderContainer> _pump(
   WidgetTester t,
   Widget screen,
-  FakeDevices devices,
-) async {
+  FakeDevices devices, {
+  web_ocr.LabelOcr? webOcr,
+}) async {
   final container = ProviderContainer.test(
     overrides: [
       ...devices.overrides,
+      if (webOcr != null) web_ocr.labelOcrProvider.overrideWithValue(webOcr),
       hapticsProvider.overrideWithValue(_SilentHaptics()),
       corePlanProvider.overrideWithValue(null),
       initialSettingsProvider.overrideWithValue(
@@ -58,6 +85,37 @@ void main() {
     await _pump(t, const CaptureScreen(), FakeDevices());
     expect(find.text('Scan pages with the camera'), findsNothing);
     expect(find.text('Add page'), findsOneWidget);
+  });
+
+  testWidgets('papers: in the browser a page photo fills the text box', (
+    t,
+  ) async {
+    final ocr = _FakeLabelOcr(
+      const web_ocr.OcrRead([
+        'DISCHARGE MEDICATIONS',
+        'CONTINUE',
+        'metformin 500 mg',
+      ]),
+    );
+    await _pump(t, const CaptureScreen(), FakeDevices(), webOcr: ocr);
+    await t.tap(find.text('Take or upload a photo of a page'));
+    await t.pumpAndSettle();
+    expect(ocr.cameraOnly, isFalse, reason: 'phones offer camera or a file');
+    expect(ocr.maxSidePx, greaterThan(1600));
+    expect(find.textContaining('metformin 500 mg'), findsOneWidget);
+    expect(find.text('Add page'), findsOneWidget);
+  });
+
+  testWidgets('papers: an unreadable page photo says what to try', (t) async {
+    await _pump(
+      t,
+      const CaptureScreen(),
+      FakeDevices(),
+      webOcr: _FakeLabelOcr(const web_ocr.OcrFailed()),
+    );
+    await t.tap(find.text('Take or upload a photo of a page'));
+    await t.pumpAndSettle();
+    expect(find.textContaining("Couldn't read the page"), findsOneWidget);
   });
 
   testWidgets('papers: a refused camera says how to fix it, inline', (

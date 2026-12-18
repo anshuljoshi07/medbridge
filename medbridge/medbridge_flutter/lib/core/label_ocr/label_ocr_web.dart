@@ -13,10 +13,6 @@ import 'label_ocr.dart';
 const _tesseractUrl =
     'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';
 
-/// Phone photos are 3000–4000 px; label text reads fine at this size and
-/// recognition is many times faster on a phone.
-const _maxSidePx = 1600;
-
 /// Upper bounds so a stalled download or a struggling phone ends in a
 /// clear "couldn't read" instead of an endless spinner.
 const _loadTimeout = Duration(seconds: 90);
@@ -34,9 +30,11 @@ class _WebLabelOcr implements LabelOcr {
   Future<OcrOutcome> pickAndRead({
     void Function()? onPicked,
     void Function(double? progress)? onProgress,
+    bool cameraOnly = true,
+    int maxSidePx = 1600,
   }) async {
     // Open the picker first, synchronously inside the tap.
-    final file = _pickImage();
+    final file = _pickImage(cameraOnly: cameraOnly);
     _loading ??= _loadTesseract();
     final picked = await file;
     if (picked == null) return const OcrCancelled();
@@ -44,7 +42,7 @@ class _WebLabelOcr implements LabelOcr {
     onProgress?.call(null);
     try {
       await _loading!.timeout(_loadTimeout);
-      final image = await _shrink(picked);
+      final image = await _shrink(picked, maxSidePx);
       final options = JSObject()
         ..setProperty(
           'logger'.toJS,
@@ -78,16 +76,17 @@ class _WebLabelOcr implements LabelOcr {
     }
   }
 
-  /// A hidden file input; `capture` makes phones open the rear camera. It
-  /// is attached to the page because some mobile browsers do not report a
+  /// A hidden file input; with [cameraOnly], `capture` makes phones open the
+  /// rear camera, else they offer the camera or a saved picture. It is
+  /// attached to the page because some mobile browsers do not report a
   /// chosen file from a detached input.
-  Future<web.File?> _pickImage() {
+  Future<web.File?> _pickImage({required bool cameraOnly}) {
     final done = Completer<web.File?>();
     final input = web.HTMLInputElement()
       ..type = 'file'
       ..accept = 'image/*'
-      ..setAttribute('capture', 'environment')
       ..style.display = 'none';
+    if (cameraOnly) input.setAttribute('capture', 'environment');
     void finish(web.File? f) {
       if (!done.isCompleted) done.complete(f);
       input.remove();
@@ -104,15 +103,15 @@ class _WebLabelOcr implements LabelOcr {
     return done.future;
   }
 
-  /// Draws the photo onto a canvas at most [_maxSidePx] on its long side
+  /// Draws the photo onto a canvas at most [maxSidePx] on its long side
   /// (orientation from the photo applied). Falls back to the original file
   /// if the browser cannot decode it here.
-  Future<JSObject> _shrink(web.File file) async {
+  Future<JSObject> _shrink(web.File file, int maxSidePx) async {
     try {
       final bitmap = await web.window.createImageBitmap(file).toDart;
       final scale = math.min(
         1,
-        _maxSidePx / math.max(bitmap.width, bitmap.height),
+        maxSidePx / math.max(bitmap.width, bitmap.height),
       );
       final w = (bitmap.width * scale).round();
       final h = (bitmap.height * scale).round();

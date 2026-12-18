@@ -262,5 +262,10 @@
   "groupEyes": "Ojos",
   "groupSkin": "Piel",
   "groupOther": "Otras medicinas",
-  "groupNote": "Agrupadas según su uso más común. La suya puede ser distinta."
+  "groupNote": "Agrupadas según su uso más común. La suya puede ser distinta.",
+  "pagePhoto": "Tomar o subir una foto de una página",
+  "pagePhotoHint": "Use una foto plana y nítida de una página con buena luz, o un archivo de imagen. El texto leído aparece abajo: revíselo y toque Agregar página. La foto no sale de este dispositivo.",
+  "pageReading": "Leyendo la página…",
+  "pageReadingPercent": "Leyendo la página… {percent}%",
+  "pagePhotoFailed": "No se pudo leer la página. Pruebe una foto más plana y nítida con buena luz, o escriba el texto."
 }

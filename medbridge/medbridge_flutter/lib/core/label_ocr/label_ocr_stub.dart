@@ -12,5 +12,7 @@ class _NoOcr implements LabelOcr {
   Future<OcrOutcome> pickAndRead({
     void Function()? onPicked,
     void Function(double? progress)? onProgress,
+    bool cameraOnly = true,
+    int maxSidePx = 1600,
   }) async => const OcrFailed();
 }

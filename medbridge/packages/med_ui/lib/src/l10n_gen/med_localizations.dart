@@ -1668,6 +1668,36 @@ abstract class MedL10n {
   /// In en, this message translates to:
   /// **'Grouped by what each medicine is often used for. Yours may differ.'**
   String get groupNote;
+
+  /// No description provided for @pagePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Take or upload a photo of a page'**
+  String get pagePhoto;
+
+  /// No description provided for @pagePhotoHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Use a flat, sharp photo of one page in good light, or a picture file of it. The text read from it appears below: check it, then tap Add page. The photo never leaves this device.'**
+  String get pagePhotoHint;
+
+  /// No description provided for @pageReading.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading the page…'**
+  String get pageReading;
+
+  /// No description provided for @pageReadingPercent.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading the page… {percent}%'**
+  String pageReadingPercent(int percent);
+
+  /// No description provided for @pagePhotoFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t read the page. Try a flatter, sharper photo in good light, or type the text.'**
+  String get pagePhotoFailed;
 }
 
 class _MedL10nDelegate extends LocalizationsDelegate<MedL10n> {

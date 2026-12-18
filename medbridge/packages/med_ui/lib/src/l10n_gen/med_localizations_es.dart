@@ -922,4 +922,23 @@ class MedL10nEs extends MedL10n {
   @override
   String get groupNote =>
       'Agrupadas según su uso más común. La suya puede ser distinta.';
+
+  @override
+  String get pagePhoto => 'Tomar o subir una foto de una página';
+
+  @override
+  String get pagePhotoHint =>
+      'Use una foto plana y nítida de una página con buena luz, o un archivo de imagen. El texto leído aparece abajo: revíselo y toque Agregar página. La foto no sale de este dispositivo.';
+
+  @override
+  String get pageReading => 'Leyendo la página…';
+
+  @override
+  String pageReadingPercent(int percent) {
+    return 'Leyendo la página… $percent%';
+  }
+
+  @override
+  String get pagePhotoFailed =>
+      'No se pudo leer la página. Pruebe una foto más plana y nítida con buena luz, o escriba el texto.';
 }

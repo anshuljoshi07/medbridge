@@ -920,4 +920,23 @@ class MedL10nEn extends MedL10n {
   @override
   String get groupNote =>
       'Grouped by what each medicine is often used for. Yours may differ.';
+
+  @override
+  String get pagePhoto => 'Take or upload a photo of a page';
+
+  @override
+  String get pagePhotoHint =>
+      'Use a flat, sharp photo of one page in good light, or a picture file of it. The text read from it appears below: check it, then tap Add page. The photo never leaves this device.';
+
+  @override
+  String get pageReading => 'Reading the page…';
+
+  @override
+  String pageReadingPercent(int percent) {
+    return 'Reading the page… $percent%';
+  }
+
+  @override
+  String get pagePhotoFailed =>
+      'Couldn\'t read the page. Try a flatter, sharper photo in good light, or type the text.';
 }

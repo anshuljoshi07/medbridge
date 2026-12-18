@@ -37,9 +37,15 @@ abstract interface class LabelOcr {
   /// [onPicked] fires once a photo is chosen (show "reading" only then: a
   /// closed picker is not always reported); [onProgress] reports reading
   /// progress, 0–1, or `null` while the text reader is still loading.
+  /// [cameraOnly] opens the rear camera straight away on phones (bottles);
+  /// off, phones offer the camera or a saved picture (discharge pages).
+  /// [maxSidePx] caps the photo's long side before reading: a full page
+  /// needs more pixels than a bottle label.
   Future<OcrOutcome> pickAndRead({
     void Function()? onPicked,
     void Function(double? progress)? onProgress,
+    bool cameraOnly = true,
+    int maxSidePx = 1600,
   });
 }
 

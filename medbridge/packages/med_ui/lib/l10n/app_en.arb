@@ -369,5 +369,14 @@
   "scanPhoto": "Scan a photo of the label",
   "scanPhotoHint": "Take a close, sharp photo of the label in good light. The text read from it appears below: check it and fix anything wrong before you continue.",
   "scanReading": "Reading the label…",
-  "scanPhotoFailed": "Couldn't read the label. Try a closer photo in good light, or type it."
+  "scanPhotoFailed": "Couldn't read the label. Try a closer photo in good light, or type it.",
+  "scanPreparing": "Getting the text reader ready… The first time can take a minute.",
+  "scanReadingPercent": "Reading the label… {percent}%",
+  "@scanReadingPercent": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  }
 }

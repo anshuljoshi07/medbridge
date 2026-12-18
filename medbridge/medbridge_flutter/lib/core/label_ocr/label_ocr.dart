@@ -34,7 +34,13 @@ abstract interface class LabelOcr {
 
   /// Opens the camera / file picker and reads the chosen photo. Must be
   /// called straight from a tap: browsers only open pickers on a gesture.
-  Future<OcrOutcome> pickAndRead();
+  /// [onPicked] fires once a photo is chosen (show "reading" only then: a
+  /// closed picker is not always reported); [onProgress] reports reading
+  /// progress, 0–1, or `null` while the text reader is still loading.
+  Future<OcrOutcome> pickAndRead({
+    void Function()? onPicked,
+    void Function(double? progress)? onProgress,
+  });
 }
 
 final labelOcrProvider = Provider<LabelOcr>((ref) => impl.createLabelOcr());

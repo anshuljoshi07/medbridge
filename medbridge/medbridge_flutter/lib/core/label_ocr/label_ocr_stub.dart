@@ -9,5 +9,8 @@ class _NoOcr implements LabelOcr {
   @override
   bool get available => false;
   @override
-  Future<OcrOutcome> pickAndRead() async => const OcrFailed();
+  Future<OcrOutcome> pickAndRead({
+    void Function()? onPicked,
+    void Function(double? progress)? onProgress,
+  }) async => const OcrFailed();
 }

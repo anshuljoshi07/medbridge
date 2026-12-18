@@ -677,4 +677,13 @@ class MedL10nEn extends MedL10n {
   @override
   String get scanPhotoFailed =>
       'Couldn\'t read the label. Try a closer photo in good light, or type it.';
+
+  @override
+  String get scanPreparing =>
+      'Getting the text reader ready… The first time can take a minute.';
+
+  @override
+  String scanReadingPercent(int percent) {
+    return 'Reading the label… $percent%';
+  }
 }

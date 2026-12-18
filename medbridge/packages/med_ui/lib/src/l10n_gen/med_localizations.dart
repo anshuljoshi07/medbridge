@@ -1254,6 +1254,18 @@ abstract class MedL10n {
   /// In en, this message translates to:
   /// **'Couldn\'t read the label. Try a closer photo in good light, or type it.'**
   String get scanPhotoFailed;
+
+  /// No description provided for @scanPreparing.
+  ///
+  /// In en, this message translates to:
+  /// **'Getting the text reader ready… The first time can take a minute.'**
+  String get scanPreparing;
+
+  /// No description provided for @scanReadingPercent.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading the label… {percent}%'**
+  String scanReadingPercent(int percent);
 }
 
 class _MedL10nDelegate extends LocalizationsDelegate<MedL10n> {

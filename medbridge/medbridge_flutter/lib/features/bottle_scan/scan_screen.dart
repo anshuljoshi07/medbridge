@@ -24,14 +24,28 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
   bool _reading = false;
   bool _photoFailed = false;
 
+  /// Reading progress 0–1, or `null` while the text reader loads.
+  double? _progress;
+
   /// Reads a label photo into the text box. Not auto-submitted: OCR of a
   /// curved label is noisy, so the person checks the text first.
   Future<void> _scanPhoto() async {
-    setState(() {
-      _reading = true;
-      _photoFailed = false;
-    });
-    final outcome = await ref.read(labelOcrProvider).pickAndRead();
+    final outcome = await ref
+        .read(labelOcrProvider)
+        .pickAndRead(
+          onPicked: () {
+            if (mounted) {
+              setState(() {
+                _reading = true;
+                _photoFailed = false;
+                _progress = null;
+              });
+            }
+          },
+          onProgress: (p) {
+            if (mounted) setState(() => _progress = p);
+          },
+        );
     if (!mounted) return;
     setState(() {
       _reading = false;
@@ -75,7 +89,11 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
               SizedBox(height: d.gapM),
               if (ref.watch(labelOcrProvider).available) ...[
                 BigButton(
-                  label: _reading ? l.scanReading : l.scanPhoto,
+                  label: !_reading
+                      ? l.scanPhoto
+                      : _progress == null
+                      ? l.scanReading
+                      : l.scanReadingPercent((_progress! * 100).round()),
                   icon: Icons.photo_camera,
                   onPressed: _reading ? null : _scanPhoto,
                 ),
@@ -83,7 +101,11 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
                 Semantics(
                   liveRegion: true,
                   child: Text(
-                    _photoFailed ? l.scanPhotoFailed : l.scanPhotoHint,
+                    _photoFailed
+                        ? l.scanPhotoFailed
+                        : _reading && _progress == null
+                        ? l.scanPreparing
+                        : l.scanPhotoHint,
                     style: Theme.of(context).textTheme.bodyMedium,
                   ),
                 ),

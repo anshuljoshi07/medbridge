@@ -4,7 +4,6 @@ import 'package:med_ui/med_ui.dart';
 import 'package:medbridge_client/medbridge_client.dart';
 
 import '../../data/app_data.dart';
-import '../../data/med_repository.dart';
 import '../home/state_views.dart';
 import 'export_pdf.dart';
 
@@ -20,11 +19,15 @@ class QuestionsScreen extends ConsumerWidget {
     final qs = ref.watch(questionsProvider);
     return qs.when(
       loading: () => const DelayedSkeleton(),
-      error: (e, _) => ErrorView(error: e, onRetry: () => ref.invalidate(questionsProvider)),
+      error: (e, _) => ErrorView(error: e, onRetry: () => refreshAll(ref)),
       data: (list) => ListView(
         padding: EdgeInsetsDirectional.all(d.gapM),
         children: [
-          BigButton(label: l.addQuestion, icon: Icons.add_comment, onPressed: () => _add(context, ref)),
+          BigButton(
+            label: l.addQuestion,
+            icon: Icons.add_comment,
+            onPressed: () => _add(context, ref),
+          ),
           SizedBox(height: d.gapS),
           BigButton(
             label: l.shareWithDoctor,
@@ -34,11 +37,19 @@ class QuestionsScreen extends ConsumerWidget {
               final plan = ref.read(planProvider).value;
               final history = ref.read(historyProvider).value ?? const [];
               final name = ref.read(activePatientProvider)?.name ?? '';
-              await sharePcpPdf(name: name, plan: plan, history: history, questions: list);
+              await sharePcpPdf(
+                name: name,
+                plan: plan,
+                history: history,
+                questions: list,
+              );
             },
           ),
           SizedBox(height: d.gapM),
-          for (final q in list) ...[_QuestionCard(q: q), SizedBox(height: d.gapS)],
+          for (final q in list) ...[
+            _QuestionCard(q: q),
+            SizedBox(height: d.gapS),
+          ],
         ],
       ),
     );
@@ -51,18 +62,27 @@ class QuestionsScreen extends ConsumerWidget {
       context: context,
       builder: (c) => AlertDialog(
         title: Text(l.addQuestion),
-        content: TextField(controller: controller, autofocus: true, minLines: 2, maxLines: 5),
+        content: TextField(
+          controller: controller,
+          autofocus: true,
+          minLines: 2,
+          maxLines: 5,
+        ),
         actions: [
           TextButton(onPressed: () => Navigator.pop(c), child: Text(l.cancel)),
-          FilledButton(onPressed: () => Navigator.pop(c, controller.text), child: Text(l.save)),
+          FilledButton(
+            onPressed: () => Navigator.pop(c, controller.text),
+            child: Text(l.save),
+          ),
         ],
       ),
     );
     controller.dispose();
     if (text == null || text.trim().isEmpty) return;
     final ap = ref.read(activePatientProvider);
-    await ref.read(repositoryProvider).addQuestion(text, patientId: ap?.patientId);
-    ref.invalidate(questionsProvider);
+    await ref
+        .read(syncServiceProvider)
+        .addQuestion(text, patientId: ap?.patientId);
   }
 }
 
@@ -83,14 +103,30 @@ class _QuestionCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             if (q.source == 'auto')
-              Row(children: [Icon(Icons.auto_awesome, color: c.info), SizedBox(width: d.gapXs), Text(l.addedForYou, style: TextStyle(color: c.info, fontWeight: FontWeight.w700))]),
+              Row(
+                children: [
+                  Icon(Icons.auto_awesome, color: c.info),
+                  SizedBox(width: d.gapXs),
+                  Text(
+                    l.addedForYou,
+                    style: TextStyle(
+                      color: c.info,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ],
+              ),
             Text(q.text, style: t.titleMedium),
             SizedBox(height: d.gapS),
             if (q.answer != null) ...[
               Text(l.answered, style: t.labelLarge),
               Text(q.answer!, style: t.bodyLarge),
             ] else
-              Text(l.waitingForAnswer, style: t.bodyMedium?.copyWith(color: c.onSurfaceMuted)),
+              Text(
+                // No id yet: written on this phone and not sent.
+                q.id == null ? l.savedOnPhone : l.waitingForAnswer,
+                style: t.bodyMedium?.copyWith(color: c.onSurfaceMuted),
+              ),
           ],
         ),
       ),

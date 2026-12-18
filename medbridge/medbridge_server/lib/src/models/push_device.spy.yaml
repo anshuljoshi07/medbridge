@@ -1,0 +1,15 @@
+# A phone that can receive push notifications for a signed-in user (F7).
+# Holds only the FCM registration token: no health information.
+class: PushDevice
+table: push_device
+fields:
+  userId: UuidValue
+  token: String
+  platform: String     # android|ios|web
+  updatedAt: DateTime, default=now
+indexes:
+  push_device_token_idx:
+    fields: token
+    unique: true
+  push_device_user_idx:
+    fields: userId

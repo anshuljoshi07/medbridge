@@ -1,0 +1,20 @@
+name: med_eval
+description: Runs the med_core parsers over synthetic (or exported real) OCR cases and prints the A12 technical metrics, including the silent-wrong gate (B9).
+publish_to: none
+version: 0.1.0
+
+environment:
+  sdk: ^3.12.2
+
+resolution: workspace
+
+dependencies:
+  args: ^2.7.0
+  med_core:
+    path: ../../packages/med_core
+  synth_avs:
+    path: ../synth_avs
+
+dev_dependencies:
+  test: ^1.25.0
+  very_good_analysis: 11.0.0

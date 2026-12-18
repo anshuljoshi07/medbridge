@@ -1,0 +1,19 @@
+name: synth_avs
+description: Seeded synthetic discharge summaries (AVS) and pharmacy-label OCR reads with ground truth, for the MedBridge eval (B9). Synthetic data only.
+publish_to: none
+version: 0.1.0
+
+environment:
+  sdk: ^3.12.2
+
+resolution: workspace
+
+dependencies:
+  args: ^2.7.0
+  image: ^4.13.1
+  path: ^1.9.1
+  pdf: ^3.13.1
+
+dev_dependencies:
+  test: ^1.25.0
+  very_good_analysis: 11.0.0

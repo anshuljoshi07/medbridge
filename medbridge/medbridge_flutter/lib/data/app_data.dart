@@ -1,14 +1,23 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:med_core/med_core.dart' as core;
 import 'package:medbridge_client/medbridge_client.dart';
 
 import 'adapters.dart';
+import 'local/local_store.dart';
 import 'med_repository.dart';
+import 'sync.dart';
 
 /// Who is signed in (null until loaded or when signed out).
 class MeNotifier extends AsyncNotifier<MeView?> {
   @override
-  Future<MeView?> build() => ref.read(repositoryProvider).me();
+  Future<MeView?> build() => cachedRead(
+    ref,
+    CacheKind.me,
+    'last',
+    () => ref.read(repositoryProvider).me(),
+  );
 
   Future<void> register(String role, String firstName, String lang) async {
     state = await AsyncValue.guard(
@@ -21,7 +30,11 @@ final meProvider = AsyncNotifierProvider<MeNotifier, MeView?>(MeNotifier.new);
 
 /// The patient being viewed: own profile, or (caregiver mode) a linked one.
 class ActivePatient {
-  const ActivePatient({required this.name, this.patientId, this.isCaregiver = false});
+  const ActivePatient({
+    required this.name,
+    this.patientId,
+    this.isCaregiver = false,
+  });
 
   /// `null` means "my own profile" (the server resolves it).
   final int? patientId;
@@ -53,11 +66,16 @@ final activePatientProvider = Provider<ActivePatient?>((ref) {
   return ActivePatient(patientId: p.id, name: p.firstName, isCaregiver: true);
 });
 
-/// The newest plan for the active patient.
+/// The newest plan for the active patient (the saved copy when offline).
 final planProvider = FutureProvider<PlanView?>((ref) {
   final ap = ref.watch(activePatientProvider);
   if (ap == null) return null;
-  return ref.read(repositoryProvider).plan(patientId: ap.patientId);
+  return cachedRead(
+    ref,
+    CacheKind.plan,
+    patientScope(ap.patientId),
+    () => ref.read(repositoryProvider).plan(patientId: ap.patientId),
+  );
 });
 
 /// The plan as med_core sees it (for closed-set scans and sig rendering).
@@ -69,30 +87,98 @@ final corePlanProvider = Provider<core.Plan?>((ref) {
 final historyProvider = FutureProvider<List<ScanHistoryEntry>>((ref) {
   final ap = ref.watch(activePatientProvider);
   if (ap == null) return const [];
-  return ref.read(repositoryProvider).history(patientId: ap.patientId);
+  return cachedRead(
+    ref,
+    CacheKind.history,
+    patientScope(ap.patientId),
+    () => ref.read(repositoryProvider).history(patientId: ap.patientId),
+  );
 });
 
-final scheduleProvider = FutureProvider<List<ScheduleView>>((ref) {
+/// The schedule as last read from the server (or the saved copy).
+final scheduleFromServerProvider = FutureProvider<List<ScheduleView>>((ref) {
   final ap = ref.watch(activePatientProvider);
   if (ap == null) return const [];
-  return ref.read(repositoryProvider).schedule(patientId: ap.patientId);
+  return cachedRead(
+    ref,
+    CacheKind.schedule,
+    patientScope(ap.patientId),
+    () => ref.read(repositoryProvider).schedule(patientId: ap.patientId),
+  );
 });
 
-final questionsProvider = FutureProvider<List<Question>>((ref) {
+/// The schedule with doses logged on this phone but not yet sent.
+final scheduleProvider = FutureProvider<List<ScheduleView>>((ref) async {
+  final views = await ref.watch(scheduleFromServerProvider.future);
+  final outbox = await ref.watch(outboxProvider.future);
+  return applyPendingDoses(views, [
+    for (final e in outbox)
+      if (e.op == OutboxOp.logDose) PendingDose.fromEntry(e),
+  ]);
+});
+
+/// Questions as last read from the server (or the saved copy).
+final questionsFromServerProvider = FutureProvider<List<Question>>((ref) {
   final ap = ref.watch(activePatientProvider);
   if (ap == null) return const [];
-  return ref.read(repositoryProvider).questions(patientId: ap.patientId);
+  return cachedRead(
+    ref,
+    CacheKind.questions,
+    patientScope(ap.patientId),
+    () => ref.read(repositoryProvider).questions(patientId: ap.patientId),
+  );
+});
+
+/// Server questions plus ones written on this phone and not yet sent
+/// (those have no id; the list shows them as "Saved on this phone").
+final questionsProvider = FutureProvider<List<Question>>((ref) async {
+  final sent = await ref.watch(questionsFromServerProvider.future);
+  final outbox = await ref.watch(outboxProvider.future);
+  final ap = ref.watch(activePatientProvider);
+  final me = ref.watch(meProvider).value;
+  final patientId = ap?.patientId ?? me?.patient?.id ?? 0;
+  return [
+    for (final e in outbox.reversed)
+      if (e.op == OutboxOp.addQuestion)
+        if (PendingQuestion.fromEntry(e) case final q
+            when q.patientId == ap?.patientId)
+          Question(
+            patientId: patientId,
+            text: q.text,
+            source: (ap?.isCaregiver ?? false) ? 'caregiver' : 'patient',
+            status: QuestionStatus.open,
+            createdAt: q.createdUtc,
+          ),
+    ...sent,
+  ];
 });
 
 final linksProvider = FutureProvider<List<CareLink>>(
-  (ref) => ref.read(repositoryProvider).links(),
+  (ref) => cachedRead(
+    ref,
+    CacheKind.links,
+    'self',
+    () => ref.read(repositoryProvider).links(),
+  ),
+);
+
+/// Sends writes saved on the phone; screens re-read after each send.
+final syncServiceProvider = Provider<SyncService>(
+  (ref) => SyncService(
+    ref,
+    onSynced: () => ref
+      ..invalidate(scheduleFromServerProvider)
+      ..invalidate(questionsFromServerProvider),
+  ),
 );
 
 /// Re-fetches everything that depends on the server after a write.
+/// Also sends anything waiting in the outbox.
 void refreshAll(WidgetRef ref) {
   ref
     ..invalidate(planProvider)
     ..invalidate(historyProvider)
-    ..invalidate(scheduleProvider)
-    ..invalidate(questionsProvider);
+    ..invalidate(scheduleFromServerProvider)
+    ..invalidate(questionsFromServerProvider);
+  unawaited(ref.read(syncServiceProvider).flush());
 }

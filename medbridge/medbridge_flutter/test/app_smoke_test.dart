@@ -4,6 +4,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:med_core/med_core.dart' as core;
 import 'package:med_ui/med_ui.dart';
 import 'package:medbridge/core/app_settings.dart';
+import 'package:medbridge/data/local/local_store.dart';
+import 'package:medbridge/data/local/memory_store.dart';
 import 'package:medbridge/data/med_repository.dart';
 import 'package:medbridge/features/my_meds/my_meds_screen.dart';
 import 'package:medbridge/features/questions/questions_screen.dart';
@@ -107,6 +109,7 @@ Future<void> pumpScreen(
     ProviderScope(
       overrides: [
         repositoryProvider.overrideWithValue(repo),
+        localStoreProvider.overrideWithValue(MemoryLocalStore()),
         initialSettingsProvider.overrideWithValue(
           const AppSettings(lang: core.Lang.en, onboarded: true),
         ),

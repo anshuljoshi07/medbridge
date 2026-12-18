@@ -73,7 +73,8 @@ ScanInput draftToScan(core.ScanDraft d, {core.LexMatch? chosen}) {
     name: '$name ${d.strength?.display ?? ''}'.trim(),
     ings: (entry?.ings ?? d.ings).toList(),
     strength: d.strength?.display,
-    form: '${d.form.base.name}'
+    form:
+        '${d.form.base.name}'
         '${d.form.release == core.Release.extended ? ' ER' : ''}'
         '${d.form.release == core.Release.delayed ? ' DR' : ''}',
     sigRaw: d.sigRaw,
@@ -94,3 +95,17 @@ core.ReconStatus statusOf(String s) => core.ReconStatus.values.firstWhere(
   (v) => v.name == s,
   orElse: () => core.ReconStatus.unknown,
 );
+
+/// NDC candidates from a barcode's raw value (A6.2): UPC-A (also when the
+/// scanner reports it as EAN-13 with a leading 0) or a GS1 DataMatrix.
+/// Pharmacy-internal codes give none, and the label is read by OCR instead.
+List<String> ndcCandidatesFromBarcode(String raw) {
+  final gs1 = core.fromGs1(raw);
+  if (gs1.isNotEmpty) return gs1;
+  final digits = raw.replaceAll(RegExp(r'\D'), '');
+  if (digits.length == 13 && digits.startsWith('0')) {
+    return core.fromUpcA(digits.substring(1));
+  }
+  if (digits.length == 12) return core.fromUpcA(digits);
+  return const [];
+}

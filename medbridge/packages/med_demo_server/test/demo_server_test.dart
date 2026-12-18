@@ -227,6 +227,22 @@ void main() {
     });
   });
 
+  group('calls only the phone app makes', () {
+    test(
+      'push register and unregister are accepted and kept nowhere',
+      () async {
+        final patient = await _signIn(server, 'rdoe@medbridge.test');
+        await patient.push.register('token-1', 'web');
+        await patient.push.unregister('token-1');
+      },
+    );
+
+    test('a barcode lookup answers no match', () async {
+      final patient = await _signIn(server, 'rdoe@medbridge.test');
+      expect(await patient.rx.byNdc('00000000000'), isEmpty);
+    });
+  });
+
   group('storage', () {
     test('data survives a reload, and reset re-seeds', () async {
       final c = await _signIn(server, 'rdoe@medbridge.test');

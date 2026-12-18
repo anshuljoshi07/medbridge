@@ -33,7 +33,9 @@ class ChoiceScreen extends ConsumerWidget {
                 rules: ref.watch(rulesProvider),
                 onPick: (name) async {
                   final notifier = ref.read(scanFlowProvider.notifier)
-                    ..choose(name == null ? null : (name == a.entry.name ? a : b));
+                    ..choose(
+                      name == null ? null : (name == a.entry.name ? a : b),
+                    );
                   // "Neither" → not confirmed → Unknown (LOW_CONFIDENCE).
                   if (name == null) notifier.choose(null);
                   await submitScan(context, ref, confirmed: name != null);

@@ -4,6 +4,9 @@ import 'package:serverpod_cloud_storage/serverpod_cloud_storage.dart';
 
 import 'src/cache_busting.dart';
 import 'src/pod_setup.dart';
+import 'src/seed/seeder.dart';
+import 'src/services/alert_service.dart';
+import 'src/services/fcm_push_sender.dart';
 import 'src/generated/serverpod.dart';
 import 'src/web/routes/app_config_route.dart';
 
@@ -76,8 +79,26 @@ void run(List<String> args) async {
     ),
   );
 
+  // Push: FCM once its service account is configured, else log only.
+  final fcm = pod.getPassword(fcmServiceAccountKey);
+  if (fcm != null && fcm.trim().isNotEmpty) {
+    AlertService.sender = FcmPushSender.fromServiceAccountJson(fcm);
+  }
+
   // Start the server.
   await pod.start();
+
+  // Hosted demo: load the synthetic demo data on startup (idempotent), so
+  // a fresh database needs no manual seeding. Off unless explicitly set.
+  if (Platform.environment['MEDBRIDGE_DEMO_SEED'] == 'true') {
+    final session = await pod.createSession(enableLogging: false);
+    try {
+      await seed(session, withScans: true);
+      stdout.writeln('Demo data loaded (synthetic).');
+    } finally {
+      await session.close();
+    }
+  }
 
   // Caregiver alerts: mark missed doses and evaluate triggers every 15 min.
   await pod.futureCalls.cancel('alert-dispatcher');

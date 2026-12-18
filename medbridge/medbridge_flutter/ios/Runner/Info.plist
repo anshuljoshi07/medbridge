@@ -2,6 +2,10 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<key>NSCameraUsageDescription</key>
+	<string>MedBridge uses the camera only to read your medicine labels and discharge papers. Photos are never saved.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>MedBridge can read a label from a photo you choose. Photos are never saved.</string>
 	<key>CADisableMinimumFrameDurationOnPhone</key>
 	<true/>
 	<key>CFBundleDevelopmentRegion</key>

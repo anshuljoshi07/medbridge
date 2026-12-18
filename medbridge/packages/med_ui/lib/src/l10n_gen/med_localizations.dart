@@ -1195,6 +1195,72 @@ abstract class MedL10n {
   /// **'Write something first.'**
   String get dashWriteSomething;
 
+  /// No description provided for @scanPagesCamera.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan pages with the camera'**
+  String get scanPagesCamera;
+
+  /// No description provided for @takeLabelPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Take a photo of the label'**
+  String get takeLabelPhoto;
+
+  /// No description provided for @takeAnotherPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn the bottle, take another photo'**
+  String get takeAnotherPhoto;
+
+  /// No description provided for @photosRead.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 photo read} other{{count} photos read}}'**
+  String photosRead(int count);
+
+  /// No description provided for @readLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Read the label'**
+  String get readLabel;
+
+  /// No description provided for @cameraBlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'The camera is turned off for MedBridge. Turn it on in your phone\'s Settings, or type it instead.'**
+  String get cameraBlocked;
+
+  /// No description provided for @cameraFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'We couldn\'t open the camera. You can type it instead.'**
+  String get cameraFailed;
+
+  /// No description provided for @noTextRead.
+  ///
+  /// In en, this message translates to:
+  /// **'We couldn\'t read any words. Try more light, or type it instead.'**
+  String get noTextRead;
+
+  /// No description provided for @reminderTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Medicine time'**
+  String get reminderTitle;
+
+  /// No description provided for @reminderBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Open MedBridge to see what\'s due now.'**
+  String get reminderBody;
+
+  /// No description provided for @remindersOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders are off. Turn on notifications for MedBridge in your phone\'s Settings.'**
+  String get remindersOff;
+
   /// No description provided for @demoTitle.
   ///
   /// In en, this message translates to:

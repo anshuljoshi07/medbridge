@@ -183,6 +183,18 @@
   "dashOpenPatient": "Abrir paciente",
   "dashLowConfidence": "Lectura de baja confianza",
   "dashWriteSomething": "Escriba algo primero.",
+  "@@x-status": "draft pending medical-translator review",
+  "scanPagesCamera": "Escanear páginas con la cámara",
+  "takeLabelPhoto": "Tomar una foto de la etiqueta",
+  "takeAnotherPhoto": "Gire el frasco y tome otra foto",
+  "photosRead": "{count, plural, =1{1 foto leída} other{{count} fotos leídas}}",
+  "readLabel": "Leer la etiqueta",
+  "cameraBlocked": "La cámara está desactivada para MedBridge. Actívela en los Ajustes del teléfono, o escríbalo.",
+  "cameraFailed": "No pudimos abrir la cámara. Puede escribirlo.",
+  "noTextRead": "No pudimos leer ninguna palabra. Pruebe con más luz, o escríbalo.",
+  "reminderTitle": "Hora de sus medicinas",
+  "reminderBody": "Abra MedBridge para ver lo que toca ahora.",
+  "remindersOff": "Los recordatorios están desactivados. Active las notificaciones de MedBridge en los Ajustes del teléfono.",
   "demoTitle": "Demostración en el navegador",
   "demoBody": "Todo funciona en este navegador con datos inventados. No se envía ningún correo: escriba una cuenta de abajo y luego el código {code}.",
   "demoPatients": "Pacientes",
@@ -194,6 +206,5 @@
   "scanReading": "Leyendo la etiqueta…",
   "scanPhotoFailed": "No se pudo leer la etiqueta. Pruebe una foto más cercana con buena luz, o escríbala.",
   "scanPreparing": "Preparando el lector de texto… La primera vez puede tardar un minuto.",
-  "scanReadingPercent": "Leyendo la etiqueta… {percent}%",
-  "@@x-status": "draft pending medical-translator review"
+  "scanReadingPercent": "Leyendo la etiqueta… {percent}%"
 }

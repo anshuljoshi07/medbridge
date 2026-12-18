@@ -26,6 +26,12 @@ class MedRepository {
 
   Future<void> signOut() => _client.auth.signOutDevice();
 
+  // Push ------------------------------------------------------------------
+  Future<void> registerPush(String token, String platform) =>
+      _client.push.register(token, platform);
+
+  Future<void> unregisterPush(String token) => _client.push.unregister(token);
+
   // Plan ------------------------------------------------------------------
   /// Parses AVS text on the device (pure med_core, works offline).
   core.PlanDraft parseAvsText(String text, core.Lexicon lx) => core.parseAvs(
@@ -55,7 +61,8 @@ class MedRepository {
     core.Plan? ctx,
   ) => core.parseLabel(
     [
-      for (final f in frames) core.OcrFrame([for (final l in f) core.OcrLine(l)]),
+      for (final f in frames)
+        core.OcrFrame([for (final l in f) core.OcrLine(l)]),
     ],
     lx,
     ctx,
@@ -68,6 +75,9 @@ class MedRepository {
 
   Future<List<ScanHistoryEntry>> history({int? patientId}) =>
       _client.scan.history(patientId: patientId);
+
+  /// RxNorm concepts for one 11-digit NDC (empty when it doesn't resolve).
+  Future<List<RxHit>> rxByNdc(String ndc11) => _client.rx.byNdc(ndc11);
 
   Future<void> setAside(int scanId) => _client.scan.setAside(scanId);
 

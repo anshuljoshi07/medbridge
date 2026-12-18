@@ -42,7 +42,10 @@ class _DelayedSkeletonState extends State<DelayedSkeleton> {
           Container(
             height: d.bigButtonHeight * 2,
             margin: EdgeInsetsDirectional.only(bottom: d.gapM),
-            decoration: BoxDecoration(color: c.hairline.withValues(alpha: 0.4), borderRadius: BorderRadius.circular(d.radius)),
+            decoration: BoxDecoration(
+              color: c.hairline.withValues(alpha: 0.4),
+              borderRadius: BorderRadius.circular(d.radius),
+            ),
           ),
       ],
     );
@@ -56,8 +59,12 @@ class ErrorView extends StatelessWidget {
   final VoidCallback onRetry;
 
   static String messageFor(Object error, MedL10n l) {
+    if (error is ServerpodClientNetworkException) return l.noInternet;
     final text = '$error'.toLowerCase();
-    if (text.contains('socket') || text.contains('connection') || text.contains('xmlhttprequest') || text.contains('failed host')) {
+    if (text.contains('socket') ||
+        text.contains('connection') ||
+        text.contains('xmlhttprequest') ||
+        text.contains('failed host')) {
       return l.noInternet;
     }
     if (error is AccessDeniedException) return error.message;
@@ -73,7 +80,11 @@ class ErrorView extends StatelessWidget {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Text(messageFor(error, l), textAlign: TextAlign.center, style: Theme.of(context).textTheme.titleMedium),
+          Text(
+            messageFor(error, l),
+            textAlign: TextAlign.center,
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
           SizedBox(height: d.gapL),
           BigButton(label: l.tryAgain, onPressed: onRetry, icon: Icons.refresh),
         ],

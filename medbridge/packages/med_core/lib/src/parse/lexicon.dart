@@ -59,6 +59,32 @@ final class Lexicon {
   /// All entries.
   List<LexEntry> get entries => _entries;
 
+  /// Salt and counter-ion words that are also lexicon entries. Matched on
+  /// their own they usually mean the drug name before them was misread.
+  static const saltWords = {
+    'succinate',
+    'tartrate',
+    'hydrochloride',
+    'sulfate',
+    'sodium',
+    'potassium',
+    'calcium',
+    'magnesium',
+    'maleate',
+    'mesylate',
+    'besylate',
+    'citrate',
+    'acetate',
+    'phosphate',
+    'fumarate',
+    'bromide',
+    'chloride',
+  };
+
+  /// Highest score a salt-only match may have: a drug line (≥ 0.8) shown
+  /// for review, below the pre-fill band.
+  static const saltOnlyScoreCap = 0.85;
+
   /// The best [limit] entries for [query], highest score first. Total.
   List<LexMatch> match(String query, {int limit = 5}) {
     final q = normalizeName(query);
@@ -100,7 +126,17 @@ final class Lexicon {
     for (var n = 3; n >= 1; n--) {
       for (var i = 0; i + n <= words.length; i++) {
         final window = words.sublist(i, i + n).join(' ');
-        for (final m in match(window, limit: 3)) {
+        for (var m in match(window, limit: 3)) {
+          // "etoprolol SUCCINATE": a salt word on its own is almost always
+          // the tail of a drug name OCR damaged or dropped, never a whole
+          // product. Keep it for review, but never at a confidence that
+          // pre-fills.
+          if (saltWords.contains(m.entry.name)) {
+            m = (
+              entry: m.entry,
+              score: m.score < saltOnlyScoreCap ? m.score : saltOnlyScoreCap,
+            );
+          }
           final key = '${m.entry.tty}:${m.entry.name}';
           if ((best[key]?.score ?? -1) < m.score) best[key] = m;
         }

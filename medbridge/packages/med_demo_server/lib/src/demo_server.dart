@@ -187,6 +187,12 @@ class DemoServer {
       ),
       ('alerts', 'list') => s.alertsList(a['patientId'] as int?),
       ('alerts', 'ack') => s.alertsAck(a['alertId'] as int),
+      // No push in the browser: registering a device is accepted and kept
+      // nowhere.
+      ('push', 'register' || 'unregister') => null,
+      // No barcode reader in the browser, so no NDC lookups arrive; answer
+      // "no match" rather than an error if one ever does.
+      ('rx', 'byNdc') => <RxHit>[],
       _ => throw AccessDeniedException(
         message: 'Not available in the browser demo.',
       ),

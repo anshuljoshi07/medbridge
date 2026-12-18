@@ -5,12 +5,14 @@ import 'package:med_demo_server/med_demo_server.dart';
 import 'package:med_ui/med_ui.dart';
 import 'package:serverpod_auth_idp_flutter/serverpod_auth_idp_flutter.dart';
 
+import '../../clinic/core/clinic_settings.dart';
 import '../../core/browser_demo.dart';
 import '../../core/providers.dart';
 import '../../data/app_data.dart';
 
-/// F1 sign-in. Email one-time code today; Google and phone OTP appear here
-/// automatically once their server IdPs are configured (HUMAN, B0).
+/// F1 sign-in for every role (patients, caregivers and care teams): email
+/// one-time code, plus Google when the build carries its client IDs
+/// ([kGoogleSignIn]; the accounts and keys are HUMAN, B0).
 class SignInScreen extends ConsumerWidget {
   const SignInScreen({super.key});
 
@@ -18,6 +20,7 @@ class SignInScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l = MedL10n.of(context);
     final d = MedDims.of(context);
+    final idle = ref.watch(idleSignOutProvider);
     return Scaffold(
       appBar: AppBar(title: Text(l.appName)),
       body: Center(
@@ -26,6 +29,16 @@ class SignInScreen extends ConsumerWidget {
           child: ListView(
             padding: EdgeInsetsDirectional.all(d.gapM),
             children: [
+              if (idle) ...[
+                Semantics(
+                  liveRegion: true,
+                  child: Text(
+                    l.sessionExpired,
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
+                ),
+                SizedBox(height: d.gapM),
+              ],
               Text(l.tagline, style: Theme.of(context).textTheme.headlineSmall),
               SizedBox(height: d.gapL),
               if (kBrowserDemo) ...[
@@ -41,7 +54,12 @@ class SignInScreen extends ConsumerWidget {
                     ),
                     (
                       heading: l.demoCareTeam,
-                      emails: const ['caregiver@medbridge.test'],
+                      emails: const [
+                        'caregiver@medbridge.test',
+                        'pharmacist@medbridge.test',
+                        'clinician@medbridge.test',
+                        'pcp@medbridge.test',
+                      ],
                     ),
                   ],
                   onReset: () => _resetDemo(context, ref),
@@ -50,7 +68,9 @@ class SignInScreen extends ConsumerWidget {
               ],
               SignInWidget(
                 client: ref.watch(clientProvider),
+                disableGoogleSignInWidget: !kGoogleSignIn,
                 onAuthenticated: () {
+                  ref.read(idleSignOutProvider.notifier).clear();
                   ref.invalidate(meProvider);
                   context.go('/');
                 },

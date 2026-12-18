@@ -25,7 +25,13 @@ class _ReviewScreenState extends ConsumerState<ReviewScreen> {
   bool _busy = false;
   Object? _error;
 
-  static const _order = [PlanAction.start, PlanAction.change, PlanAction.keep, PlanAction.hold, PlanAction.stop];
+  static const _order = [
+    PlanAction.start,
+    PlanAction.change,
+    PlanAction.keep,
+    PlanAction.hold,
+    PlanAction.stop,
+  ];
 
   String _chip(MedL10n l, PlanAction a) => switch (a) {
     PlanAction.start => l.chipNew,
@@ -58,8 +64,13 @@ class _ReviewScreenState extends ConsumerState<ReviewScreen> {
     final cfg = ref.watch(rulesProvider).config;
     final state = ref.watch(planCaptureProvider);
     final draft = state.draft;
-    if (draft == null) return Scaffold(appBar: AppBar(title: Text(l.reviewPlan)));
-    final byAction = {for (final a in _order) a: draft.items.where((i) => i.action == a).toList()};
+    if (draft == null) {
+      return Scaffold(appBar: AppBar(title: Text(l.reviewPlan)));
+    }
+    final byAction = {
+      for (final a in _order)
+        a: draft.items.where((i) => i.action == a).toList(),
+    };
     return Scaffold(
       appBar: AppBar(title: Text(l.reviewPlan)),
       body: Center(
@@ -77,7 +88,8 @@ class _ReviewScreenState extends ConsumerState<ReviewScreen> {
                       label: _chip(l, a),
                       count: byAction[a]!.length,
                       selected: _shown.contains(a),
-                      onSelected: (v) => setState(() => v ? _shown.add(a) : _shown.remove(a)),
+                      onSelected: (v) =>
+                          setState(() => v ? _shown.add(a) : _shown.remove(a)),
                     ),
                 ],
               ),
@@ -92,17 +104,28 @@ class _ReviewScreenState extends ConsumerState<ReviewScreen> {
                         actionLabel: _chip(l, a),
                         needsCheck: state.needsCheck(item, cfg),
                         checked: state.checked.contains(item.id),
-                        onChecked: (v) => ref.read(planCaptureProvider.notifier).toggle(item.id, v),
+                        onChecked: (v) => ref
+                            .read(planCaptureProvider.notifier)
+                            .toggle(item.id, v),
                       ),
                     ),
               if (draft.unrecognized.isNotEmpty)
                 ExpansionTile(
-                  title: Text('${l.linesWeCouldntRead} (${draft.unrecognized.length})'),
-                  children: [for (final line in draft.unrecognized) ListTile(title: Text(line.text))],
+                  title: Text(
+                    '${l.linesWeCouldntRead} (${draft.unrecognized.length})',
+                  ),
+                  children: [
+                    for (final line in draft.unrecognized)
+                      ListTile(title: Text(line.text)),
+                  ],
                 ),
               if (_error != null) ErrorView(error: _error!, onRetry: _confirm),
               SizedBox(height: d.gapL),
-              BigButton(label: l.looksRight, icon: Icons.check, onPressed: _busy || !state.allChecked(cfg) ? null : _confirm),
+              BigButton(
+                label: l.looksRight,
+                icon: Icons.check,
+                onPressed: _busy || !state.allChecked(cfg) ? null : _confirm,
+              ),
             ],
           ),
         ),
@@ -133,10 +156,15 @@ class _ItemCard extends ConsumerWidget {
     final d = MedDims.of(context);
     final t = Theme.of(context).textTheme;
     final lang = ref.watch(settingsProvider).lang ?? Lang.en;
-    final sigText = item.sig == null ? null : renderSig(item.sig!, lang, ShippedRules.templates);
+    final sigText = item.sig == null
+        ? null
+        : renderSig(item.sig!, lang, ShippedRules.templates);
     return Card(
       shape: d.cardShape.copyWith(
-        side: BorderSide(color: needsCheck ? c.amber : c.hairline, width: needsCheck ? d.strongBorderWidth : d.borderWidth),
+        side: BorderSide(
+          color: needsCheck ? c.amber : c.hairline,
+          width: needsCheck ? d.strongBorderWidth : d.borderWidth,
+        ),
       ),
       child: Padding(
         padding: EdgeInsetsDirectional.all(d.gapM),
@@ -145,8 +173,10 @@ class _ItemCard extends ConsumerWidget {
           children: [
             Text(actionLabel, style: t.labelLarge),
             Text(item.name, style: t.titleLarge),
-            if (item.strength != null) Text(item.strength!.display, style: t.bodyLarge),
-            if (item.sigRaw.isNotEmpty) Text(sigText ?? l.askPharmacist, style: t.bodyLarge),
+            if (item.strength != null)
+              Text(item.strength!.display, style: t.bodyLarge),
+            if (item.sigRaw.isNotEmpty)
+              Text(sigText ?? l.askPharmacist, style: t.bodyLarge),
             if (item.holdNote != null) Text(item.holdNote!, style: t.bodyLarge),
             SizedBox(height: d.gapS),
             SourceQuote(text: item.src, heading: l.fromYourPapers),
@@ -155,7 +185,10 @@ class _ItemCard extends ConsumerWidget {
                 contentPadding: EdgeInsets.zero,
                 value: checked,
                 onChanged: (v) => onChecked(v ?? false),
-                title: Text(l.checkThis, style: TextStyle(color: c.amber, fontWeight: FontWeight.w700)),
+                title: Text(
+                  l.checkThis,
+                  style: TextStyle(color: c.amber, fontWeight: FontWeight.w700),
+                ),
                 secondary: Icon(Icons.help, color: c.amber),
               ),
           ],

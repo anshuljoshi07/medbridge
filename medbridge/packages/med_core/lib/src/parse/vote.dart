@@ -55,6 +55,9 @@ List<String> _tokens(String s) => s
     .split(RegExp(r'\s+'))
     .map((t) => t.replaceAll(RegExp(r'^[^\w.½/]+|[^\w.½/%]+$'), ''))
     .where((t) => t.isNotEmpty)
+    // Vote on the corrected spelling, so `metopr0lol` and `metoprolol` from
+    // different frames count as the same word. Numbers are left alone.
+    .map(deconfuseOcr)
     .toList();
 
 class _Cluster {

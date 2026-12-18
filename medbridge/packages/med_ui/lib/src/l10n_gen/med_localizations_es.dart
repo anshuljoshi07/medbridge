@@ -648,6 +648,50 @@ class MedL10nEs extends MedL10n {
   String get dashWriteSomething => 'Escriba algo primero.';
 
   @override
+  String get scanPagesCamera => 'Escanear páginas con la cámara';
+
+  @override
+  String get takeLabelPhoto => 'Tomar una foto de la etiqueta';
+
+  @override
+  String get takeAnotherPhoto => 'Gire el frasco y tome otra foto';
+
+  @override
+  String photosRead(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count fotos leídas',
+      one: '1 foto leída',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get readLabel => 'Leer la etiqueta';
+
+  @override
+  String get cameraBlocked =>
+      'La cámara está desactivada para MedBridge. Actívela en los Ajustes del teléfono, o escríbalo.';
+
+  @override
+  String get cameraFailed => 'No pudimos abrir la cámara. Puede escribirlo.';
+
+  @override
+  String get noTextRead =>
+      'No pudimos leer ninguna palabra. Pruebe con más luz, o escríbalo.';
+
+  @override
+  String get reminderTitle => 'Hora de sus medicinas';
+
+  @override
+  String get reminderBody => 'Abra MedBridge para ver lo que toca ahora.';
+
+  @override
+  String get remindersOff =>
+      'Los recordatorios están desactivados. Active las notificaciones de MedBridge en los Ajustes del teléfono.';
+
+  @override
   String get demoTitle => 'Demostración en el navegador';
 
   @override

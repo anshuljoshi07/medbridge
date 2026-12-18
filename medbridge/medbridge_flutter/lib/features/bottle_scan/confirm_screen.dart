@@ -20,7 +20,9 @@ class ConfirmScreen extends ConsumerWidget {
     final c = MedColors.of(context);
     final rules = ref.watch(rulesProvider);
     final draft = ref.watch(scanFlowProvider).draft;
-    if (draft == null) return Scaffold(appBar: AppBar(title: Text(l.isThisYourMedicine)));
+    if (draft == null) {
+      return Scaffold(appBar: AppBar(title: Text(l.isThisYourMedicine)));
+    }
     final band = confBand(draft.conf, rules.config);
     final unreadable = draft.name.isEmpty;
     return Scaffold(
@@ -35,7 +37,9 @@ class ConfirmScreen extends ConsumerWidget {
                 shape: d.cardShape.copyWith(
                   side: BorderSide(
                     color: band == ConfBand.prefill ? c.hairline : c.amber,
-                    width: band == ConfBand.prefill ? d.borderWidth : d.strongBorderWidth,
+                    width: band == ConfBand.prefill
+                        ? d.borderWidth
+                        : d.strongBorderWidth,
                   ),
                 ),
                 child: Padding(
@@ -43,17 +47,27 @@ class ConfirmScreen extends ConsumerWidget {
                   child: Column(
                     children: [
                       if (unreadable)
-                        Text(l.lowConfidenceRead, style: Theme.of(context).textTheme.titleLarge)
+                        Text(
+                          l.lowConfidenceRead,
+                          style: Theme.of(context).textTheme.titleLarge,
+                        )
                       else ...[
                         TallManText(draft.name, rules: rules),
                         if (draft.strength != null)
-                          Text(draft.strength!.display, style: Theme.of(context).textTheme.headlineMedium),
+                          Text(
+                            draft.strength!.display,
+                            style: Theme.of(context).textTheme.headlineMedium,
+                          ),
                       ],
                       if (band != ConfBand.prefill && !unreadable) ...[
                         SizedBox(height: d.gapS),
                         Row(
                           mainAxisAlignment: MainAxisAlignment.center,
-                          children: [Icon(Icons.help, color: c.amber), SizedBox(width: d.gapXs), Text(l.checkThis, style: TextStyle(color: c.amber))],
+                          children: [
+                            Icon(Icons.help, color: c.amber),
+                            SizedBox(width: d.gapXs),
+                            Text(l.checkThis, style: TextStyle(color: c.amber)),
+                          ],
                         ),
                       ],
                     ],
@@ -61,7 +75,11 @@ class ConfirmScreen extends ConsumerWidget {
                 ),
               ),
               SizedBox(height: d.gapL),
-              Text(l.isThisYourMedicine, style: Theme.of(context).textTheme.headlineSmall, textAlign: TextAlign.center),
+              Text(
+                l.isThisYourMedicine,
+                style: Theme.of(context).textTheme.headlineSmall,
+                textAlign: TextAlign.center,
+              ),
               SizedBox(height: d.gapM),
               BigButton(
                 label: l.yes,
@@ -77,7 +95,11 @@ class ConfirmScreen extends ConsumerWidget {
                       },
               ),
               SizedBox(height: d.gapS),
-              BigButton(label: l.notThisOne, secondary: true, onPressed: () => context.pop()),
+              BigButton(
+                label: l.notThisOne,
+                secondary: true,
+                onPressed: () => context.pop(),
+              ),
             ],
           ),
         ),
@@ -87,13 +109,22 @@ class ConfirmScreen extends ConsumerWidget {
 }
 
 /// Shared by Confirm and Choice: submit, haptic by severity, show result.
-Future<void> _submit(BuildContext context, WidgetRef ref, {required bool confirmed}) async {
-  final shown = await ref.read(scanFlowProvider.notifier).submit(confirmed: confirmed);
+Future<void> _submit(
+  BuildContext context,
+  WidgetRef ref, {
+  required bool confirmed,
+}) async {
+  final shown = await ref
+      .read(scanFlowProvider.notifier)
+      .submit(confirmed: confirmed);
   final haptics = ref.read(hapticsProvider);
   shown.sev == Severity.red ? await haptics.warning() : await haptics.success();
   if (context.mounted) context.pushReplacement('/scan/result');
 }
 
 /// Public wrapper used by the choice screen.
-Future<void> submitScan(BuildContext context, WidgetRef ref, {required bool confirmed}) =>
-    _submit(context, ref, confirmed: confirmed);
+Future<void> submitScan(
+  BuildContext context,
+  WidgetRef ref, {
+  required bool confirmed,
+}) => _submit(context, ref, confirmed: confirmed);

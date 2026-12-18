@@ -54,7 +54,8 @@ import 'protocol.dart' as _il2as5qe;
 /// made available on the server and enable the corresponding sign-in widget on
 /// the client.
 ///
-/// Extend [EmailIdpBaseEndpoint] instead for the password based sign-in only.
+/// In demo-login mode ([DemoLogin]) only `@medbridge.test` addresses may
+/// start a sign-in, registration or password reset.
 /// {@category Endpoint}
 class EndpointEmailIdp extends _iaic.EndpointEmailOtpIdpBase {
   EndpointEmailIdp(_isc.EndpointCaller caller) : super(caller);
@@ -62,24 +63,27 @@ class EndpointEmailIdp extends _iaic.EndpointEmailOtpIdpBase {
   @override
   String get name => 'emailIdp';
 
-  /// Starts a passwordless login by sending a one-time password to [email].
-  ///
-  /// The code is sent whether or not an account is registered for the email.
-  /// If none is, verifying the code lets the user create a new account.
-  ///
-  /// Always returns a login request ID, which must be passed to
-  /// [verifyOtpLoginCode] together with the one-time password.
-  ///
-  /// Throws an [EmailAccountRequestException] in case of errors, with reason:
-  /// - [EmailAccountRequestExceptionReason.policyViolation] if the email is
-  ///   not valid.
-  /// - [EmailAccountRequestExceptionReason.tooManyAttempts] if too many
-  ///   one-time passwords have been requested for the email.
   @override
   _ida.Future<_isc.UuidValue> startOtpLogin({required String email}) =>
       caller.callServerEndpoint<_isc.UuidValue>(
         'emailIdp',
         'startOtpLogin',
+        {'email': email},
+      );
+
+  @override
+  _ida.Future<_isc.UuidValue> startRegistration({required String email}) =>
+      caller.callServerEndpoint<_isc.UuidValue>(
+        'emailIdp',
+        'startRegistration',
+        {'email': email},
+      );
+
+  @override
+  _ida.Future<_isc.UuidValue> startPasswordReset({required String email}) =>
+      caller.callServerEndpoint<_isc.UuidValue>(
+        'emailIdp',
+        'startPasswordReset',
         {'email': email},
       );
 
@@ -182,24 +186,6 @@ class EndpointEmailIdp extends _iaic.EndpointEmailOtpIdpBase {
     },
   );
 
-  /// Starts the registration for a new user account with an email-based login
-  /// associated to it.
-  ///
-  /// Upon successful completion of this method, an email will have been
-  /// sent to [email] with a verification link, which the user must open to
-  /// complete the registration.
-  ///
-  /// Always returns a account request ID, which can be used to complete the
-  /// registration. If the email is already registered, the returned ID will not
-  /// be valid.
-  @override
-  _ida.Future<_isc.UuidValue> startRegistration({required String email}) =>
-      caller.callServerEndpoint<_isc.UuidValue>(
-        'emailIdp',
-        'startRegistration',
-        {'email': email},
-      );
-
   /// Verifies an account request code and returns a token
   /// that can be used to complete the account creation.
   ///
@@ -249,27 +235,6 @@ class EndpointEmailIdp extends _iaic.EndpointEmailOtpIdpBase {
       'password': password,
     },
   );
-
-  /// Requests a password reset for [email].
-  ///
-  /// If the email address is registered, an email with reset instructions will
-  /// be send out. If the email is unknown, this method will have no effect.
-  ///
-  /// Always returns a password reset request ID, which can be used to complete
-  /// the reset. If the email is not registered, the returned ID will not be
-  /// valid.
-  ///
-  /// Throws an [EmailAccountPasswordResetException] in case of errors, with reason:
-  /// - [EmailAccountPasswordResetExceptionReason.tooManyAttempts] if the user has
-  ///   made too many attempts trying to request a password reset.
-  ///
-  @override
-  _ida.Future<_isc.UuidValue> startPasswordReset({required String email}) =>
-      caller.callServerEndpoint<_isc.UuidValue>(
-        'emailIdp',
-        'startPasswordReset',
-        {'email': email},
-      );
 
   /// Verifies a password reset code and returns a finishPasswordResetToken
   /// that can be used to finish the password reset.
@@ -328,6 +293,63 @@ class EndpointEmailIdp extends _iaic.EndpointEmailOtpIdpBase {
   @override
   _ida.Future<bool> hasAccount() => caller.callServerEndpoint<bool>(
     'emailIdp',
+    'hasAccount',
+    {},
+  );
+}
+
+/// Google sign-in (F1). Works once the `googleClientSecret` password is set
+/// (HUMAN: create the OAuth client, B0); the app shows the button only when
+/// it is built with `GOOGLE_CLIENT_ID`.
+/// {@category Endpoint}
+class EndpointGoogleIdp extends _iaic.EndpointGoogleIdpBase {
+  EndpointGoogleIdp(_isc.EndpointCaller caller) : super(caller);
+
+  @override
+  String get name => 'googleIdp';
+
+  /// Validates a Google ID token and either logs in the associated user or
+  /// creates a new user account if the Google account ID is not yet known.
+  ///
+  /// If a new user is created an associated [UserProfile] is also created.
+  @override
+  _ida.Future<_iacc.AuthSuccess> login({
+    required String idToken,
+    required String? accessToken,
+  }) => caller.callServerEndpoint<_iacc.AuthSuccess>(
+    'googleIdp',
+    'login',
+    {
+      'idToken': idToken,
+      'accessToken': accessToken,
+    },
+  );
+
+  /// Validates a Google authorization code from the web OAuth2 PKCE flow and
+  /// either logs in the associated user or creates a new account.
+  ///
+  /// This is the web counterpart of [login], which accepts an ID token directly
+  /// (used on native platforms via the `google_sign_in` package).
+  ///
+  /// If a new user is created an associated [UserProfile] is also created.
+  @override
+  _ida.Future<_iacc.AuthSuccess> loginWithCode({
+    required String code,
+    required String codeVerifier,
+    required String redirectUri,
+  }) => caller.callServerEndpoint<_iacc.AuthSuccess>(
+    'googleIdp',
+    'loginWithCode',
+    {
+      'code': code,
+      'codeVerifier': codeVerifier,
+      'redirectUri': redirectUri,
+    },
+  );
+
+  @override
+  _ida.Future<bool> hasAccount() => caller.callServerEndpoint<bool>(
+    'googleIdp',
     'hasAccount',
     {},
   );
@@ -602,6 +624,36 @@ class EndpointPlan extends _isc.EndpointRef {
   );
 }
 
+/// Push-notification registration for the signed-in user's phone (F7).
+/// {@category Endpoint}
+class EndpointPush extends _isc.EndpointRef {
+  EndpointPush(_isc.EndpointCaller caller) : super(caller);
+
+  @override
+  String get name => 'push';
+
+  /// Remembers [token] for the caller. A token moves to the newest user who
+  /// registers it (a shared phone after a sign-out and sign-in).
+  _ida.Future<void> register(
+    String token,
+    String platform,
+  ) => caller.callServerEndpoint<void>(
+    'push',
+    'register',
+    {
+      'token': token,
+      'platform': platform,
+    },
+  );
+
+  /// Forgets [token] if it belongs to the caller (sign-out on this phone).
+  _ida.Future<void> unregister(String token) => caller.callServerEndpoint<void>(
+    'push',
+    'unregister',
+    {'token': token},
+  );
+}
+
 /// The Q&A list (A10 `questions`, F6).
 /// {@category Endpoint}
 class EndpointQuestions extends _isc.EndpointRef {
@@ -783,12 +835,14 @@ class Client extends _isc.ServerpodClientShared {
          httpClientOverride: httpClientOverride,
        ) {
     emailIdp = EndpointEmailIdp(this);
+    googleIdp = EndpointGoogleIdp(this);
     jwtRefresh = EndpointJwtRefresh(this);
     alerts = EndpointAlerts(this);
     care = EndpointCare(this);
     dashboard = EndpointDashboard(this);
     patient = EndpointPatient(this);
     plan = EndpointPlan(this);
+    push = EndpointPush(this);
     questions = EndpointQuestions(this);
     rx = EndpointRx(this);
     scan = EndpointScan(this);
@@ -797,6 +851,8 @@ class Client extends _isc.ServerpodClientShared {
   }
 
   late final EndpointEmailIdp emailIdp;
+
+  late final EndpointGoogleIdp googleIdp;
 
   late final EndpointJwtRefresh jwtRefresh;
 
@@ -809,6 +865,8 @@ class Client extends _isc.ServerpodClientShared {
   late final EndpointPatient patient;
 
   late final EndpointPlan plan;
+
+  late final EndpointPush push;
 
   late final EndpointQuestions questions;
 
@@ -823,12 +881,14 @@ class Client extends _isc.ServerpodClientShared {
   @override
   Map<String, _isc.EndpointRef> get endpointRefLookup => {
     'emailIdp': emailIdp,
+    'googleIdp': googleIdp,
     'jwtRefresh': jwtRefresh,
     'alerts': alerts,
     'care': care,
     'dashboard': dashboard,
     'patient': patient,
     'plan': plan,
+    'push': push,
     'questions': questions,
     'rx': rx,
     'scan': scan,

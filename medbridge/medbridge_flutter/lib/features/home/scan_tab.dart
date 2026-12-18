@@ -18,15 +18,30 @@ class ScanTab extends ConsumerWidget {
     if (ap?.isCaregiver ?? false) {
       return Padding(
         padding: EdgeInsetsDirectional.all(d.gapL),
-        child: Center(child: Text(l.viewingMeds(ap!.name), style: Theme.of(context).textTheme.titleMedium)),
+        child: Center(
+          child: Text(
+            l.viewingMeds(ap!.name),
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
+        ),
       );
     }
     return ListView(
       padding: EdgeInsetsDirectional.all(d.gapM),
       children: [
-        BigButton(label: l.scanPapers, icon: Icons.description, secondary: hasPlan, onPressed: () => context.push('/capture')),
+        BigButton(
+          label: l.scanPapers,
+          icon: Icons.description,
+          secondary: hasPlan,
+          onPressed: () => context.push('/capture'),
+        ),
         SizedBox(height: d.gapM),
-        if (hasPlan) BigButton(label: l.tabScan, icon: Icons.qr_code_scanner, onPressed: () => context.push('/scan')),
+        if (hasPlan)
+          BigButton(
+            label: l.tabScan,
+            icon: Icons.qr_code_scanner,
+            onPressed: () => context.push('/scan'),
+          ),
         SizedBox(height: d.gapL),
         Text(l.cameraPrimer, style: Theme.of(context).textTheme.bodyMedium),
       ],

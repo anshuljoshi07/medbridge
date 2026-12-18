@@ -353,6 +353,24 @@
   "dashOpenPatient": "Open patient",
   "dashLowConfidence": "Low confidence read",
   "dashWriteSomething": "Write something first.",
+  "scanPagesCamera": "Scan pages with the camera",
+  "takeLabelPhoto": "Take a photo of the label",
+  "takeAnotherPhoto": "Turn the bottle, take another photo",
+  "photosRead": "{count, plural, =1{1 photo read} other{{count} photos read}}",
+  "@photosRead": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "readLabel": "Read the label",
+  "cameraBlocked": "The camera is turned off for MedBridge. Turn it on in your phone's Settings, or type it instead.",
+  "cameraFailed": "We couldn't open the camera. You can type it instead.",
+  "noTextRead": "We couldn't read any words. Try more light, or type it instead.",
+  "reminderTitle": "Medicine time",
+  "reminderBody": "Open MedBridge to see what's due now.",
+  "remindersOff": "Reminders are off. Turn on notifications for MedBridge in your phone's Settings.",
   "demoTitle": "Browser demo",
   "demoBody": "Everything runs in this browser with made-up data. No email is sent: enter an account below, then the code {code}.",
   "@demoBody": {

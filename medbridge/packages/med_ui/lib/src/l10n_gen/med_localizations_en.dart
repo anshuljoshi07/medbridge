@@ -645,6 +645,51 @@ class MedL10nEn extends MedL10n {
   String get dashWriteSomething => 'Write something first.';
 
   @override
+  String get scanPagesCamera => 'Scan pages with the camera';
+
+  @override
+  String get takeLabelPhoto => 'Take a photo of the label';
+
+  @override
+  String get takeAnotherPhoto => 'Turn the bottle, take another photo';
+
+  @override
+  String photosRead(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count photos read',
+      one: '1 photo read',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get readLabel => 'Read the label';
+
+  @override
+  String get cameraBlocked =>
+      'The camera is turned off for MedBridge. Turn it on in your phone\'s Settings, or type it instead.';
+
+  @override
+  String get cameraFailed =>
+      'We couldn\'t open the camera. You can type it instead.';
+
+  @override
+  String get noTextRead =>
+      'We couldn\'t read any words. Try more light, or type it instead.';
+
+  @override
+  String get reminderTitle => 'Medicine time';
+
+  @override
+  String get reminderBody => 'Open MedBridge to see what\'s due now.';
+
+  @override
+  String get remindersOff =>
+      'Reminders are off. Turn on notifications for MedBridge in your phone\'s Settings.';
+
+  @override
   String get demoTitle => 'Browser demo';
 
   @override

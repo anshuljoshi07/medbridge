@@ -1,8 +1,10 @@
 import 'package:med_core/src/util/value_equality.dart';
 import 'package:meta/meta.dart';
 
+// The number must start a word: in OCR text such as `l00 mg` (meaning
+// 100 mg) the `00` must not be read as a strength of 0.
 final _strengthPattern = RegExp(
-  r'(\d*\.?\d+)(?:\s*[/-]\s*(\d*\.?\d+))?\s?(mg|mcg|µg|ug|g|ml|units?|iu|u|meq|%)(?![a-z])',
+  r'(?<![a-z\d.])(\d*\.?\d+)(?:\s*[/-]\s*(\d*\.?\d+))?\s?(mg|mcg|µg|ug|g|ml|units?|iu|u|meq|%)(?![a-z])',
   caseSensitive: false,
 );
 
@@ -33,7 +35,8 @@ final class Strength {
     if (m == null) return null;
     final raw = [m.group(1)!, ?m.group(2)];
     final values = raw.map(double.tryParse).nonNulls.toList();
-    if (values.isEmpty) return null;
+    // No medicine has a strength of zero: treat it as unreadable.
+    if (values.isEmpty || values.any((v) => v == 0)) return null;
     return Strength(
       values,
       _canonicalUnit(m.group(3)!),

@@ -1,15 +1,19 @@
 emailIdp:
   - startOtpLogin:
+  - startRegistration:
+  - startPasswordReset:
   - verifyOtpLoginCode:
   - finishOtpLogin:
   - finishOtpRegistration:
   - login:
-  - startRegistration:
   - verifyRegistrationCode:
   - finishRegistration:
-  - startPasswordReset:
   - verifyPasswordResetCode:
   - finishPasswordReset:
+  - hasAccount:
+googleIdp:
+  - login:
+  - loginWithCode:
   - hasAccount:
 jwtRefresh:
   - refreshAccessToken:
@@ -37,6 +41,9 @@ plan:
   - get:
   - verify:
   - editItem:
+push:
+  - register:
+  - unregister:
 questions:
   - list:
   - add:

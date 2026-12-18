@@ -88,6 +88,12 @@ const jSmithAvs = [
   'Follow-up appointments',
 ];
 
+/// The RxNorm name list used to parse the seed papers: the source tree by
+/// default, or `MEDBRIDGE_LEXICON_PATH` (set in the Docker image).
+String get lexiconPath =>
+    Platform.environment['MEDBRIDGE_LEXICON_PATH'] ??
+    '../packages/med_core/assets/lexicon.tsv';
+
 /// Seeds every role, two synthetic patients and the test invite codes.
 /// Idempotent: existing patients are left untouched.
 Future<void> seed(
@@ -100,7 +106,7 @@ Future<void> seed(
     ids[e.key] = await ensureAccount(session, e.key, e.value.$2);
   }
   final lexicon = core.Lexicon.fromTsv(
-    File('../packages/med_core/assets/lexicon.tsv').readAsStringSync(),
+    File(lexiconPath).readAsStringSync(),
   );
   final rDoe = await _ensurePatient(
     session,

@@ -8,8 +8,17 @@ workspace:
   - medbridge_client
   - medbridge_server
   - medbridge_flutter
-  - medbridge_dashboard
   - packages/med_core
   - packages/med_ui
   - packages/med_demo_server
+  - tools/synth_avs
+  - tools/eval
 
+
+# The phone's local store is encrypted (A9.3, A11): package:sqlite3 builds
+# SQLite3MultipleCiphers instead of plain SQLite. (sqlcipher_flutter_libs,
+# named in the spec, is end-of-life; this is its replacement.)
+hooks:
+  user_defines:
+    sqlite3:
+      source: sqlite3mc

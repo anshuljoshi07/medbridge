@@ -12,7 +12,7 @@ step() { printf '\n▶ %s\n' "$1"; }
 # Local dev/test secrets (git-ignored); created once if missing.
 "$M/medbridge_server/tool/gen_passwords.sh" >/dev/null
 
-step "med_core: format, analyze, 1,470 rule/parser tests"
+step "med_core: format, analyze, 1,483 rule/parser tests"
 (cd "$M/packages/med_core" && ./tool/check.sh | tail -1)
 
 step "med_ui: analyze + design-system tests"
@@ -24,10 +24,12 @@ step "server: analyze + B10 end-to-end tests (embedded Postgres)"
 step "browser demo server: analyze + parity tests"
 (cd "$M/packages/med_demo_server" && dart analyze --fatal-infos && dart test | tail -1)
 
-step "patient app: analyze + smoke tests"
-(cd "$M/medbridge_flutter" && flutter analyze --fatal-infos && flutter test | tail -1)
+step "synth + eval tools: analyze, tests, A12 metrics (fails on any silent-wrong)"
+(cd "$M/tools/synth_avs" && dart analyze --fatal-infos && dart test | tail -1)
+(cd "$M/tools/eval" && dart analyze --fatal-infos && dart test | tail -1)
+(cd "$M" && dart run tools/eval/bin/eval.dart --json build/eval/report.json)
 
-step "dashboard: analyze + tests"
-(cd "$M/medbridge_dashboard" && flutter analyze --fatal-infos && flutter test | tail -1)
+step "app (patients, caregivers, care teams): analyze + tests"
+(cd "$M/medbridge_flutter" && flutter analyze --fatal-infos && flutter test | tail -1)
 
 printf '\n✅ All suites green.\n'

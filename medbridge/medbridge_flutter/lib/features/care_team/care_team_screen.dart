@@ -67,24 +67,52 @@ class _CareTeamScreenState extends ConsumerState<CareTeamScreen> {
             padding: EdgeInsetsDirectional.all(d.gapM),
             children: [
               if (isPatient) ...[
-                BigButton(label: '${l.invite}: ${l.roleCaregiver}', icon: Icons.person_add, onPressed: () => _invite(CareRole.caregiver)),
+                BigButton(
+                  label: '${l.invite}: ${l.roleCaregiver}',
+                  icon: Icons.person_add,
+                  onPressed: () => _invite(CareRole.caregiver),
+                ),
                 SizedBox(height: d.gapS),
-                BigButton(label: '${l.invite}: pharmacist', icon: Icons.local_pharmacy, secondary: true, onPressed: () => _invite(CareRole.pharmacist)),
+                BigButton(
+                  label: '${l.invite}: pharmacist',
+                  icon: Icons.local_pharmacy,
+                  secondary: true,
+                  onPressed: () => _invite(CareRole.pharmacist),
+                ),
                 SizedBox(height: d.gapS),
-                BigButton(label: '${l.invite}: doctor', icon: Icons.medical_services, secondary: true, onPressed: () => _invite(CareRole.pcp)),
+                BigButton(
+                  label: '${l.invite}: doctor',
+                  icon: Icons.medical_services,
+                  secondary: true,
+                  onPressed: () => _invite(CareRole.pcp),
+                ),
               ] else ...[
-                TextField(controller: _code, decoration: InputDecoration(labelText: l.enterInviteCode), textCapitalization: TextCapitalization.characters),
+                TextField(
+                  controller: _code,
+                  decoration: InputDecoration(labelText: l.enterInviteCode),
+                  textCapitalization: TextCapitalization.characters,
+                ),
                 SizedBox(height: d.gapS),
                 BigButton(label: l.continueLabel, onPressed: _accept),
               ],
-              if (_message != null) Padding(
-                padding: EdgeInsetsDirectional.symmetric(vertical: d.gapM),
-                child: Semantics(liveRegion: true, child: SelectableText(_message!, style: Theme.of(context).textTheme.titleLarge)),
-              ),
+              if (_message != null)
+                Padding(
+                  padding: EdgeInsetsDirectional.symmetric(vertical: d.gapM),
+                  child: Semantics(
+                    liveRegion: true,
+                    child: SelectableText(
+                      _message!,
+                      style: Theme.of(context).textTheme.titleLarge,
+                    ),
+                  ),
+                ),
               SizedBox(height: d.gapM),
               links.when(
                 loading: () => const SizedBox.shrink(),
-                error: (e, _) => ErrorView(error: e, onRetry: () => ref.invalidate(linksProvider)),
+                error: (e, _) => ErrorView(
+                  error: e,
+                  onRetry: () => ref.invalidate(linksProvider),
+                ),
                 data: (list) => Column(
                   children: [
                     for (final link in list)
@@ -92,11 +120,22 @@ class _CareTeamScreenState extends ConsumerState<CareTeamScreen> {
                         child: ListTile(
                           minTileHeight: d.minTarget,
                           title: Text(link.role.name),
-                          subtitle: Text(link.status == LinkStatus.pending ? link.inviteCode : link.status.name),
-                          trailing: isPatient ? TextButton(onPressed: () async {
-                            await ref.read(repositoryProvider).revoke(link.id!);
-                            ref.invalidate(linksProvider);
-                          }, child: Text(l.remove)) : null,
+                          subtitle: Text(
+                            link.status == LinkStatus.pending
+                                ? link.inviteCode
+                                : link.status.name,
+                          ),
+                          trailing: isPatient
+                              ? TextButton(
+                                  onPressed: () async {
+                                    await ref
+                                        .read(repositoryProvider)
+                                        .revoke(link.id!);
+                                    ref.invalidate(linksProvider);
+                                  },
+                                  child: Text(l.remove),
+                                )
+                              : null,
                         ),
                       ),
                   ],

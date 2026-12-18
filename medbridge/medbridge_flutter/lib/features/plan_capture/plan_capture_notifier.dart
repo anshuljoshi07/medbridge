@@ -3,6 +3,8 @@ import 'package:med_core/med_core.dart';
 import 'package:medbridge_client/medbridge_client.dart' show PlanView;
 
 import '../../core/providers.dart';
+import '../../core/services/camera_outcome.dart';
+import '../../core/services/device_services.dart';
 import '../../data/med_repository.dart';
 
 /// Synthetic sample AVS (R. Doe, 78 — B10) for testing without a camera.
@@ -40,7 +42,8 @@ class CaptureState {
   bool needsCheck(PlanItem i, RuleConfig c) => i.conf < c.confHigh;
 
   bool allChecked(RuleConfig c) =>
-      draft?.items.every((i) => !needsCheck(i, c) || checked.contains(i.id)) ?? false;
+      draft?.items.every((i) => !needsCheck(i, c) || checked.contains(i.id)) ??
+      false;
 }
 
 class PlanCaptureNotifier extends Notifier<CaptureState> {
@@ -54,8 +57,46 @@ class PlanCaptureNotifier extends Notifier<CaptureState> {
     if (text.trim().isEmpty) return;
     final lx = await ref.read(lexiconProvider.future);
     _pages.add(text);
-    final draft = ref.read(repositoryProvider).parseAvsText(_pages.join('\n'), lx);
-    state = CaptureState(draft: draft, checked: state.checked, pages: _pages.length);
+    final draft = ref
+        .read(repositoryProvider)
+        .parseAvsText(_pages.join('\n'), lx);
+    state = CaptureState(
+      draft: draft,
+      checked: state.checked,
+      pages: _pages.length,
+    );
+  }
+
+  /// Scans pages with the OS document scanner and reads each on the device.
+  /// Every photo is deleted as soon as its text is read (A11).
+  Future<CameraOutcome> scanPages() async {
+    final scanner = ref.read(docScanProvider);
+    final ocr = ref.read(ocrProvider);
+    final result = await scanner.scanPages();
+    switch (result) {
+      case CaptureCancelled():
+        return CameraOutcome.cancelled;
+      case CaptureUnavailable(:final code):
+        return cameraOutcomeFor(code);
+      case Captured(:final images):
+        final pages = <String>[];
+        for (final image in images) {
+          try {
+            if (await ocr.read(image) case OcrText(
+              :final lines,
+            ) when lines.isNotEmpty) {
+              pages.add(lines.join('\n'));
+            }
+          } finally {
+            await scanner.discard(image);
+          }
+        }
+        if (pages.isEmpty) return CameraOutcome.noText;
+        for (final p in pages) {
+          await addPage(p);
+        }
+        return CameraOutcome.read;
+    }
   }
 
   void toggle(String itemId, bool v) {

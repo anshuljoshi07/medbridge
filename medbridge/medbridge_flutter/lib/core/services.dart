@@ -54,4 +54,6 @@ class PlatformHaptics implements HapticsService {
   Future<void> warning() => HapticFeedback.heavyImpact();
 }
 
-final hapticsProvider = Provider<HapticsService>((ref) => const PlatformHaptics());
+final hapticsProvider = Provider<HapticsService>(
+  (ref) => const PlatformHaptics(),
+);

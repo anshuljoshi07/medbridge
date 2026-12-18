@@ -5,6 +5,7 @@ import 'package:med_core/med_core.dart';
 import 'package:med_ui/med_ui.dart';
 
 import 'core/app_settings.dart';
+import 'core/privacy/app_switcher_shield.dart';
 import 'routing/router.dart';
 
 /// The app: theme and locale from settings, routing from [routerProvider].
@@ -33,6 +34,8 @@ class MedBridgeApp extends ConsumerWidget {
         legacy.GlobalCupertinoLocalizations.delegate,
       ],
       routerConfig: router,
+      builder: (context, child) =>
+          AppSwitcherShield(child: child ?? const SizedBox.shrink()),
     );
   }
 }

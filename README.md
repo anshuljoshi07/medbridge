@@ -18,13 +18,13 @@ Carle Illinois College of Medicine × Gies College of Business capstone.
 
 | Where | How |
 |---|---|
-| **GitHub Codespaces** (runs everything) | [![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/anshuljoshi07/medbridge) → wait for setup (~10 min the first time) → run `tool/dev.sh` → open forwarded port **8100** (patient app) or **8200** (dashboard) |
-| **On your Mac** | Install Flutter (stable) and `dart pub global activate serverpod_cli`, then run `tool/dev.sh` → patient app <http://localhost:8100>, care-team dashboard <http://localhost:8200> |
-| **GitHub Pages — browser demo** (nothing to install) | Patient app <https://anshuljoshi07.github.io/medbridge/>, dashboard <https://anshuljoshi07.github.io/medbridge/dashboard/>. Built from branch `pages-demo`: no server, an in-browser stand-in ([`packages/med_demo_server`](medbridge/packages/med_demo_server)) answers every call with the same seed data, in your browser's storage. Code `123456` for every account; **Reset demo data** on the sign-in screen starts over. Works on phones. **Scan → Scan a photo of the label** reads a real bottle photo on the device (Tesseract.js; the photo is never uploaded) |
+| **GitHub Codespaces** (runs everything) | [![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/anshuljoshi07/medbridge) → wait for setup (~10 min the first time) → run `tool/dev.sh` → open forwarded port **8100** (one app for every role) |
+| **On your Mac** | Install Flutter (stable) and `dart pub global activate serverpod_cli`, then run `tool/dev.sh` → the app <http://localhost:8100>: patients, caregivers and care teams sign in to the same app |
+| **GitHub Pages — browser demo** (nothing to install) | <https://anshuljoshi07.github.io/medbridge/>: one app for every role (the old `/dashboard/` link sends you there). Built from branch `pages-demo`: no server, an in-browser stand-in ([`packages/med_demo_server`](medbridge/packages/med_demo_server)) answers every call with the same seed data, in your browser's storage. Code `123456` for every account; **Reset demo data** on the sign-in screen starts over. Works on phones. **Scan → Scan a photo of the label** reads a real bottle photo on the device (Tesseract.js; the photo is never uploaded) |
 
 No Docker is needed: the server uses Serverpod's embedded PostgreSQL in
 development. `tool/dev.sh` creates local secrets, seeds the test data, starts
-the server on `:8080`, the patient app on `:8100` and the dashboard on `:8200`.
+the server on `:8080` and the app on `:8100`.
 
 ## Test logins
 
@@ -106,27 +106,28 @@ medbridge/
   packages/med_ui/          design system: themes, Atkinson Hyperlegible, EN/ES, widgets
   medbridge_server/         Serverpod API, models, alerts, seed + admin CLI
   medbridge_client/         generated client (do not edit)
-  medbridge_flutter/        patient + caregiver app (Chrome today; iOS/Android later)
-  medbridge_dashboard/      clinician dashboard (Flutter web)
+  medbridge_flutter/        one app for patients, caregivers and care teams (web, Android, iOS)
+  packages/med_demo_server/ in-browser stand-in server for the GitHub Pages demo
 ```
 
 ## Tests
 
 ```bash
-tool/test_all.sh      # every suite + analyzer: 1,558 tests
+tool/test_all.sh      # every suite + analyzer
 ```
 
 | Suite | Tests | Covers |
 |---|---|---|
-| `packages/med_core` | 1,470 | rules, parsers, safety checks, B10 scenario |
-| `packages/med_ui` | 48 | contrast, layouts at 200% text, tap targets |
-| `medbridge_server` | 16 | B10 end to end, authorization, audit log, alerts |
-| `medbridge_flutter` | 5 | patient-app smoke tests |
-| `medbridge_dashboard` | 19 | dashboard flows with a fake server |
+| `packages/med_core` | 1,483 | rules, parsers, safety checks, B10 scenario |
+| `packages/med_ui` | 54 | contrast, layouts at 200% text, tap targets |
+| `medbridge_server` | 31 | B10 end to end, authorization, audit log, alerts |
+| `packages/med_demo_server` | 17 | browser demo server matches the real one |
+| `tools/synth_avs`, `tools/eval` | 8 | synthetic set + accuracy gates |
+| `medbridge_flutter` | 83 | every role's screens, offline store, browser demo |
 
 ## Dashboard walkthrough (pharmacist)
 
-1. Open <http://localhost:8200>, sign in as `pharmacist@medbridge.test`, code `123456`.
+1. Open <http://localhost:8100>, sign in as `pharmacist@medbridge.test`, code `123456`.
 2. **Patients:** R. Doe is first, with **3 red · 1 amber** and 4 open questions.
 3. Open R. Doe → **Verify plan:** each discharge-paper line next to what MedBridge read. Edit an item (pencil), then **Verify** (or press **V**). **J** / **K** move between patients.
 4. **Flagged scans:** **Mark reviewed** with a note.

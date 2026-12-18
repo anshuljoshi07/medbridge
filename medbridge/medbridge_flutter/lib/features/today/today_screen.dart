@@ -9,9 +9,10 @@ import 'package:medbridge_client/medbridge_client.dart';
 
 import '../../core/app_settings.dart';
 import '../../core/services.dart';
+import '../../core/services/device_services.dart';
 import '../../data/adapters.dart';
 import '../../data/app_data.dart';
-import '../../data/med_repository.dart';
+import '../home/device_sync.dart';
 import '../home/state_views.dart';
 import 'today_model.dart';
 
@@ -26,9 +27,10 @@ class PendingDosesNotifier extends Notifier<Map<String, DoseState>> {
   }
 }
 
-final pendingDosesProvider = NotifierProvider<PendingDosesNotifier, Map<String, DoseState>>(
-  PendingDosesNotifier.new,
-);
+final pendingDosesProvider =
+    NotifierProvider<PendingDosesNotifier, Map<String, DoseState>>(
+      PendingDosesNotifier.new,
+    );
 
 /// Today (A13.4): Needs-attention card, Next-dose hero, slot sections,
 /// "3 of 5 taken today", calm empty state.
@@ -48,7 +50,9 @@ class TodayScreen extends ConsumerWidget {
           return EmptyState(
             message: l.emptyToday,
             actionLabel: l.scanPapers,
-            onAction: (ap?.isCaregiver ?? false) ? () {} : () => context.push('/capture'),
+            onAction: (ap?.isCaregiver ?? false)
+                ? () {}
+                : () => context.push('/capture'),
           );
         }
         return const _TodayBody();
@@ -64,19 +68,33 @@ class _TodayBody extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l = MedL10n.of(context);
     final d = MedDims.of(context);
-    final schedule = ref.watch(scheduleProvider).value ?? const <ScheduleView>[];
-    final history = ref.watch(historyProvider).value ?? const <ScanHistoryEntry>[];
+    final schedule =
+        ref.watch(scheduleProvider).value ?? const <ScheduleView>[];
+    final history =
+        ref.watch(historyProvider).value ?? const <ScanHistoryEntry>[];
     final pending = ref.watch(pendingDosesProvider);
     final isCaregiver = ref.watch(activePatientProvider)?.isCaregiver ?? false;
     final lang = ref.watch(settingsProvider).lang ?? core.Lang.en;
     final doses = todaysDoses(schedule, pending);
-    final red = history.where((e) => e.recon.sev == 'red' && e.recon.resolvedNote == null && !e.scan.setAside).length;
+    final red = history
+        .where(
+          (e) =>
+              e.recon.sev == 'red' &&
+              e.recon.resolvedNote == null &&
+              !e.scan.setAside,
+        )
+        .length;
     final next = doses.where((x) => x.state == null).firstOrNull;
     final taken = doses.where((x) => x.state == DoseState.taken).length;
-    final prn = schedule.where((v) => v.schedule.prn && v.schedule.active).toList();
+    final prn = schedule
+        .where((v) => v.schedule.prn && v.schedule.active)
+        .toList();
     String detail(PlanItemRow item) {
       final c = itemToCore(item);
-      return c.sig == null ? '' : core.renderSig(c.sig!, lang, core.ShippedRules.templates) ?? l.askPharmacist;
+      return c.sig == null
+          ? ''
+          : core.renderSig(c.sig!, lang, core.ShippedRules.templates) ??
+                l.askPharmacist;
     }
 
     return RefreshIndicator(
@@ -84,13 +102,21 @@ class _TodayBody extends ConsumerWidget {
       child: ListView(
         padding: EdgeInsetsDirectional.all(d.gapM),
         children: [
+          if (ref.watch(reminderStatusProvider) case RemindersBlocked(
+            code: 'permission_denied',
+          ) when !isCaregiver) ...[
+            _NoticeCard(text: l.remindersOff),
+            SizedBox(height: d.gapM),
+          ],
           if (red > 0) ...[
             AttentionBanner(count: red, onReview: () => context.go('/?tab=2')),
             SizedBox(height: d.gapM),
           ],
           if (next != null && !isCaregiver) ...[
             NextDoseCard(
-              timeLabel: MaterialLocalizations.of(context).formatTimeOfDay(TimeOfDay.fromDateTime(next.dueUtc.toLocal())),
+              timeLabel: MaterialLocalizations.of(
+                context,
+              ).formatTimeOfDay(TimeOfDay.fromDateTime(next.dueUtc.toLocal())),
               medName: next.item.name,
               doseLabel: detail(next.item),
               onTaken: () => _log(context, ref, next, DoseState.taken),
@@ -111,46 +137,90 @@ class _TodayBody extends ConsumerWidget {
                     PillRow(
                       medName: dose.item.name,
                       detail: detail(dose.item),
-                      state: dose.state == null ? null : core.DoseState.values.byName(dose.state!.name),
-                      onTaken: isCaregiver ? () {} : () => _log(context, ref, dose, DoseState.taken),
-                      onSkip: isCaregiver ? () {} : () => _log(context, ref, dose, DoseState.skipped),
+                      state: dose.state == null
+                          ? null
+                          : core.DoseState.values.byName(dose.state!.name),
+                      onTaken: isCaregiver
+                          ? () {}
+                          : () => _log(context, ref, dose, DoseState.taken),
+                      onSkip: isCaregiver
+                          ? () {}
+                          : () => _log(context, ref, dose, DoseState.skipped),
                     ),
                 ],
               ),
               SizedBox(height: d.gapM),
             ],
           for (final v in prn)
-            Card(child: ListTile(title: Text(v.item.name), subtitle: Text(l.asNeeded))),
+            Card(
+              child: ListTile(
+                title: Text(v.item.name),
+                subtitle: Text(l.asNeeded),
+              ),
+            ),
         ],
       ),
     );
   }
 
-  /// Optimistic log with a 5-second Undo (A13.2 #5). The server write
-  /// happens only after the window closes without Undo.
-  Future<void> _log(BuildContext context, WidgetRef ref, DueDose dose, DoseState s) async {
+  /// Optimistic log with a 5-second Undo (A13.2 #5). The write is saved
+  /// only after the window closes without Undo.
+  Future<void> _log(
+    BuildContext context,
+    WidgetRef ref,
+    DueDose dose,
+    DoseState s,
+  ) async {
     final l = MedL10n.of(context);
     final pending = ref.read(pendingDosesProvider.notifier)..set(dose.key, s);
     if (s == DoseState.taken) unawaited(ref.read(hapticsProvider).success());
     var undone = false;
     final messenger = ScaffoldMessenger.of(context);
     final closed = messenger
-        .showSnackBar(SnackBar(
-          duration: MedDims.of(context).undoWindow,
-          content: Text(s == DoseState.taken ? l.markedTaken : l.skipped),
-          action: SnackBarAction(label: l.undo, onPressed: () => undone = true),
-        ))
+        .showSnackBar(
+          SnackBar(
+            duration: MedDims.of(context).undoWindow,
+            content: Text(s == DoseState.taken ? l.markedTaken : l.skipped),
+            action: SnackBarAction(
+              label: l.undo,
+              onPressed: () => undone = true,
+            ),
+          ),
+        )
         .closed;
     await closed;
     if (undone) {
       pending.set(dose.key, null);
       return;
     }
-    try {
-      await ref.read(repositoryProvider).logDose(dose.schedule.id!, dose.dueUtc, s);
-      ref.invalidate(scheduleProvider);
-    } on Exception {
-      // Keep the optimistic state; it is retried on the next refresh.
-    }
+    // Saved on the phone first (works with no signal), then sent; the
+    // schedule shows it straight away from the outbox.
+    await ref
+        .read(syncServiceProvider)
+        .logDose(dose.schedule.id!, dose.dueUtc, s);
+  }
+}
+
+/// A persistent, inline notice (not a snackbar): it stays until the cause
+/// is fixed in the phone's settings.
+class _NoticeCard extends StatelessWidget {
+  const _NoticeCard({required this.text});
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final d = MedDims.of(context);
+    return Card(
+      child: Padding(
+        padding: EdgeInsetsDirectional.all(d.gapM),
+        child: Row(
+          children: [
+            const Icon(Icons.notifications_off),
+            SizedBox(width: d.gapS),
+            Expanded(child: Text(text)),
+          ],
+        ),
+      ),
+    );
   }
 }

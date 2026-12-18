@@ -42,21 +42,37 @@ class _ResultScreenState extends ConsumerState<ResultScreen> {
     final lang = ref.watch(settingsProvider).lang ?? Lang.en;
     final plan = ref.watch(corePlanProvider);
     final item = shown.itemKey == null ? null : plan?.itemById(shown.itemKey!);
-    final sigText = item?.sig == null ? null : renderSig(item!.sig!, lang, ShippedRules.templates);
-    final message = patientMessage(l, shown.reason, shown.params, sigText: sigText);
-    final name = '${flow.chosen?.entry.name ?? draft.name} ${draft.strength?.display ?? ''}'.trim();
+    final sigText = item?.sig == null
+        ? null
+        : renderSig(item!.sig!, lang, ShippedRules.templates);
+    final message = patientMessage(
+      l,
+      shown.reason,
+      shown.params,
+      sigText: sigText,
+    );
+    final name =
+        '${flow.chosen?.entry.name ?? draft.name} ${draft.strength?.display ?? ''}'
+            .trim();
     final canLeave = !shown.needsAcknowledgment || _setAside;
     return PopScope(
       canPop: canLeave,
       child: Scaffold(
-        appBar: AppBar(automaticallyImplyLeading: canLeave, title: Text(shown.status.label(l))),
+        appBar: AppBar(
+          automaticallyImplyLeading: canLeave,
+          title: Text(shown.status.label(l)),
+        ),
         body: Center(
           child: ConstrainedBox(
             constraints: BoxConstraints(maxWidth: d.maxContentWidth),
             child: ListView(
               padding: EdgeInsetsDirectional.all(d.gapM),
               children: [
-                if (shown.offline) Padding(padding: EdgeInsetsDirectional.only(bottom: d.gapM), child: const OfflineNote()),
+                if (shown.offline)
+                  Padding(
+                    padding: EdgeInsetsDirectional.only(bottom: d.gapM),
+                    child: const OfflineNote(),
+                  ),
                 StatusCard(
                   status: shown.status,
                   sev: shown.sev,
@@ -64,12 +80,16 @@ class _ResultScreenState extends ConsumerState<ResultScreen> {
                   message: message,
                   sourceLine: item?.src,
                   flags: shown.flagKinds,
-                  onReadAloud: () => ref.read(ttsProvider).speak(
-                    '${shown.status.label(l)}. $name. $message',
-                    lang,
-                    ref.read(settingsProvider).speechRate,
-                  ),
-                  onAddQuestion: _questionAdded ? null : () => _addQuestion(name, message),
+                  onReadAloud: () => ref
+                      .read(ttsProvider)
+                      .speak(
+                        '${shown.status.label(l)}. $name. $message',
+                        lang,
+                        ref.read(settingsProvider).speechRate,
+                      ),
+                  onAddQuestion: _questionAdded
+                      ? null
+                      : () => _addQuestion(name, message),
                 ),
                 if (shown.needsAcknowledgment) ...[
                   SizedBox(height: d.gapM),
@@ -78,16 +98,31 @@ class _ResultScreenState extends ConsumerState<ResultScreen> {
                     onChanged: (v) async {
                       setState(() => _setAside = v ?? false);
                       if ((v ?? false) && shown.scanId != null) {
-                        await ref.read(repositoryProvider).setAside(shown.scanId!);
+                        await ref
+                            .read(repositoryProvider)
+                            .setAside(shown.scanId!);
                       }
                     },
-                    title: Text(l.setAside, style: Theme.of(context).textTheme.titleMedium),
+                    title: Text(
+                      l.setAside,
+                      style: Theme.of(context).textTheme.titleMedium,
+                    ),
                   ),
                 ],
                 SizedBox(height: d.gapL),
-                BigButton(label: l.scanNext, icon: Icons.qr_code_scanner, onPressed: canLeave ? () => context.pushReplacement('/scan') : null),
+                BigButton(
+                  label: l.scanNext,
+                  icon: Icons.qr_code_scanner,
+                  onPressed: canLeave
+                      ? () => context.pushReplacement('/scan')
+                      : null,
+                ),
                 SizedBox(height: d.gapS),
-                BigButton(label: l.done, secondary: true, onPressed: canLeave ? () => context.go('/') : null),
+                BigButton(
+                  label: l.done,
+                  secondary: true,
+                  onPressed: canLeave ? () => context.go('/') : null,
+                ),
               ],
             ),
           ),
@@ -98,10 +133,11 @@ class _ResultScreenState extends ConsumerState<ResultScreen> {
 
   Future<void> _addQuestion(String name, String message) async {
     final l = MedL10n.of(context);
-    await ref.read(repositoryProvider).addQuestion('$name: $message');
+    await ref.read(syncServiceProvider).addQuestion('$name: $message');
     if (!mounted) return;
     setState(() => _questionAdded = true);
-    ref.invalidate(questionsProvider);
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l.addedForYou)));
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(l.addedForYou)));
   }
 }

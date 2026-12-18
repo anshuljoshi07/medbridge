@@ -7,6 +7,7 @@ import 'package:med_core/src/parse/confidence.dart';
 import 'package:med_core/src/parse/lexicon.dart';
 import 'package:med_core/src/parse/ocr_types.dart';
 import 'package:med_core/src/parse/plan_draft.dart';
+import 'package:med_core/src/parse/strength_reader.dart';
 import 'package:med_core/src/parse/text_similarity.dart';
 import 'package:med_core/src/sig/sig_parser.dart';
 
@@ -49,11 +50,18 @@ PlanDraft parseAvs(
       body = colon < 0 ? '' : text.substring(colon + 1).trim();
       if (body.isEmpty) continue;
     }
+    if (header != null) b.doubtfulAction = false;
     switch (section) {
       case null || _EndSection():
         if (b.looksLikeDrug(body)) b.unrecognized.add(line);
       case _AllergySection():
-        b.allergies.addAll(_allergyTerms(body, avs));
+        // A line with a strength is a medicine, not an allergy: a section
+        // header was missed. Show it under "Lines we couldn't read".
+        if (readStrength(body).strength != null) {
+          b.unrecognized.add(line);
+        } else {
+          b.allergies.addAll(_allergyTerms(body, avs));
+        }
       case _ActionSection(:final action):
         b.medLine(line, body, action);
     }
@@ -84,7 +92,8 @@ final class _EndSection extends _Section {
 }
 
 _Section? _headerOf(String text, AvsRules avs) {
-  final t = normalizeName(text);
+  // Undo digit look-alikes first: "H0LD", "5TART".
+  final t = deconfuseOcr(normalizeName(text));
   bool starts(List<String> heads) => heads.any((h) => _fuzzyStarts(t, h));
   if (t.split(' ').length > 8) return null;
   for (final e in avs.actions.entries) {
@@ -133,6 +142,11 @@ class _AvsBuilder {
   final Set<String> allergies = {};
   _Pending? _cur;
 
+  /// Set after an unreadable line that may have been a section header: the
+  /// next items' action is uncertain, so they are highlighted for review
+  /// until a header is recognized again.
+  bool doubtfulAction = false;
+
   bool looksLikeDrug(String text) => _bestDrug(text) != null;
 
   LexMatch? _bestDrug(String text) {
@@ -164,6 +178,7 @@ class _AvsBuilder {
       flush();
       _cur = _Pending(
         action,
+        doubtfulAction,
         drugPart.trim().replaceAll(RegExp(r'[,;]$'), ''),
         drug,
       )..srcLines.add(text);
@@ -177,18 +192,23 @@ class _AvsBuilder {
       return;
     }
     unrecognized.add(line);
+    doubtfulAction = true;
   }
 
   void flush() {
     final p = _cur;
     _cur = null;
     if (p == null) return;
-    final strength = Strength.tryParse(p.drugText);
+    final (:strength, :repaired) = readStrength(p.drugText);
     final sig = p.sigRaw == null ? null : parseSig(p.sigRaw!, sigRules);
     final nameScore = p.drug.score;
+    final sigScore = sig != null && sig.conf < nameScore ? sig.conf : 1.0;
+    final cap = repaired || p.doubtfulAction
+        ? repairedStrengthCap(config.confHigh)
+        : 1.0;
     final conf = readConfidence(
       nameScore: nameScore,
-      strengthScore: sig != null && sig.conf < nameScore ? sig.conf : 1,
+      strengthScore: sigScore < cap ? sigScore : cap,
       zeroRisk: strength?.zeroRisk ?? false,
       missingStrength: strength == null,
       config: config,
@@ -225,9 +245,10 @@ DateTime? _holdDate(String? note) {
 }
 
 class _Pending {
-  _Pending(this.action, this.drugText, this.drug);
+  _Pending(this.action, this.doubtfulAction, this.drugText, this.drug);
 
   final PlanAction action;
+  final bool doubtfulAction;
   final String drugText;
   final LexMatch drug;
   final List<String> srcLines = [];

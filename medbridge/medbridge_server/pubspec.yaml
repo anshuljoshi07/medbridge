@@ -15,6 +15,8 @@ dependencies:
   med_core:
     path: ../packages/med_core
   http: ^1.2.0
+  mailer: ^7.3.1
+  googleapis_auth: ^2.4.0
 
 dev_dependencies:
   lints: '>=3.0.0 <7.0.0'

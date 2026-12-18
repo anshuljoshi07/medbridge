@@ -54,6 +54,7 @@ import 'link_status.dart' as _i1hij6nc;
 import 'patient.dart' as _ius4lr2t;
 import 'plan_item_row.dart' as _iwji8ji8;
 import 'plan_status.dart' as _iqzysob1;
+import 'push_device.dart' as _i6cxim7f;
 import 'question.dart' as _in6mynjk;
 import 'question_status.dart' as _ixi4rbc4;
 import 'recon_row.dart' as _i4zxqgb9;
@@ -83,6 +84,7 @@ export 'link_status.dart';
 export 'patient.dart';
 export 'plan_item_row.dart';
 export 'plan_status.dart';
+export 'push_device.dart';
 export 'question.dart';
 export 'question_status.dart';
 export 'recon_row.dart';
@@ -127,6 +129,7 @@ class Protocol extends _isc.SerializationManager
           _isc.getType<_ius4lr2t.Patient>,
           _isc.getType<_iwji8ji8.PlanItemRow>,
           _isc.getType<_iqzysob1.PlanStatus>,
+          _isc.getType<_i6cxim7f.PushDevice>,
           _isc.getType<_in6mynjk.Question>,
           _isc.getType<_ixi4rbc4.QuestionStatus>,
           _isc.getType<_i4zxqgb9.ReconRow>,
@@ -156,6 +159,7 @@ class Protocol extends _isc.SerializationManager
           _isc.getType<_ius4lr2t.Patient?>,
           _isc.getType<_iwji8ji8.PlanItemRow?>,
           _isc.getType<_iqzysob1.PlanStatus?>,
+          _isc.getType<_i6cxim7f.PushDevice?>,
           _isc.getType<_in6mynjk.Question?>,
           _isc.getType<_ixi4rbc4.QuestionStatus?>,
           _isc.getType<_i4zxqgb9.ReconRow?>,
@@ -209,6 +213,7 @@ class Protocol extends _isc.SerializationManager
           'Patient',
           'PlanItemRow',
           'PlanStatus',
+          'PushDevice',
           'Question',
           'QuestionStatus',
           'ReconRow',
@@ -317,6 +322,9 @@ class Protocol extends _isc.SerializationManager
     if (t == _iqzysob1.PlanStatus) {
       return _iqzysob1.PlanStatus.fromJson(data) as T;
     }
+    if (t == _i6cxim7f.PushDevice) {
+      return _i6cxim7f.PushDevice.fromJson(data) as T;
+    }
     if (t == _in6mynjk.Question) {
       return _in6mynjk.Question.fromJson(data) as T;
     }
@@ -412,6 +420,9 @@ class Protocol extends _isc.SerializationManager
     }
     if (t == _isc.getType<_iqzysob1.PlanStatus?>()) {
       return (data != null ? _iqzysob1.PlanStatus.fromJson(data) : null) as T;
+    }
+    if (t == _isc.getType<_i6cxim7f.PushDevice?>()) {
+      return (data != null ? _i6cxim7f.PushDevice.fromJson(data) : null) as T;
     }
     if (t == _isc.getType<_in6mynjk.Question?>()) {
       return (data != null ? _in6mynjk.Question.fromJson(data) : null) as T;
@@ -562,6 +573,7 @@ class Protocol extends _isc.SerializationManager
       _ius4lr2t.Patient => 'Patient',
       _iwji8ji8.PlanItemRow => 'PlanItemRow',
       _iqzysob1.PlanStatus => 'PlanStatus',
+      _i6cxim7f.PushDevice => 'PushDevice',
       _in6mynjk.Question => 'Question',
       _ixi4rbc4.QuestionStatus => 'QuestionStatus',
       _i4zxqgb9.ReconRow => 'ReconRow',
@@ -631,6 +643,8 @@ class Protocol extends _isc.SerializationManager
         return 'PlanItemRow';
       case _iqzysob1.PlanStatus():
         return 'PlanStatus';
+      case _i6cxim7f.PushDevice():
+        return 'PushDevice';
       case _in6mynjk.Question():
         return 'Question';
       case _ixi4rbc4.QuestionStatus():
@@ -736,6 +750,9 @@ class Protocol extends _isc.SerializationManager
     }
     if (dataClassName == 'PlanStatus') {
       return deserialize<_iqzysob1.PlanStatus>(data['data']);
+    }
+    if (dataClassName == 'PushDevice') {
+      return deserialize<_i6cxim7f.PushDevice>(data['data']);
     }
     if (dataClassName == 'Question') {
       return deserialize<_in6mynjk.Question>(data['data']);

@@ -7,6 +7,7 @@ import 'package:med_ui/med_ui.dart';
 import '../../core/app_settings.dart';
 import '../../data/app_data.dart';
 import '../../data/med_repository.dart';
+import '../home/device_sync.dart';
 
 /// Settings (A13.4): language, read-aloud speed, theme, notification names,
 /// sign out. Text size follows the system setting and is never clamped.
@@ -36,20 +37,37 @@ class SettingsScreen extends ConsumerWidget {
                 selected: {s.lang ?? Lang.en},
                 onSelectionChanged: (v) async {
                   await notifier.update(s.copyWith(lang: v.first));
-                  await ref.read(repositoryProvider).updateLang(v.first.name).catchError((_) {});
+                  await ref
+                      .read(repositoryProvider)
+                      .updateLang(v.first.name)
+                      .catchError((_) {});
                 },
               ),
-              if (s.lang == Lang.es) Padding(padding: EdgeInsetsDirectional.only(top: d.gapS), child: Text(l.pendingTranslatorReview)),
+              if (s.lang == Lang.es)
+                Padding(
+                  padding: EdgeInsetsDirectional.only(top: d.gapS),
+                  child: Text(l.pendingTranslatorReview),
+                ),
               SizedBox(height: d.gapL),
               Text(l.theme, style: Theme.of(context).textTheme.titleLarge),
               SegmentedButton<MedThemeVariant>(
                 segments: [
-                  ButtonSegment(value: MedThemeVariant.light, label: Text(l.themeLight)),
-                  ButtonSegment(value: MedThemeVariant.dark, label: Text(l.themeDark)),
-                  ButtonSegment(value: MedThemeVariant.highContrast, label: Text(l.themeHighContrast)),
+                  ButtonSegment(
+                    value: MedThemeVariant.light,
+                    label: Text(l.themeLight),
+                  ),
+                  ButtonSegment(
+                    value: MedThemeVariant.dark,
+                    label: Text(l.themeDark),
+                  ),
+                  ButtonSegment(
+                    value: MedThemeVariant.highContrast,
+                    label: Text(l.themeHighContrast),
+                  ),
                 ],
                 selected: {s.theme},
-                onSelectionChanged: (v) => notifier.update(s.copyWith(theme: v.first)),
+                onSelectionChanged: (v) =>
+                    notifier.update(s.copyWith(theme: v.first)),
               ),
               SizedBox(height: d.gapL),
               Text(l.speechRate, style: Theme.of(context).textTheme.titleLarge),
@@ -63,7 +81,8 @@ class SettingsScreen extends ConsumerWidget {
               ),
               SwitchListTile(
                 value: s.showNamesInNotifications,
-                onChanged: (v) => notifier.update(s.copyWith(showNamesInNotifications: v)),
+                onChanged: (v) =>
+                    notifier.update(s.copyWith(showNamesInNotifications: v)),
                 title: Text(l.notificationPrimer),
               ),
               SizedBox(height: d.gapL),
@@ -72,7 +91,7 @@ class SettingsScreen extends ConsumerWidget {
                 icon: Icons.logout,
                 secondary: true,
                 onPressed: () async {
-                  await ref.read(repositoryProvider).signOut();
+                  await ref.read(deviceSyncProvider).signOut();
                   await notifier.update(s.copyWith(onboarded: false));
                   ref.invalidate(meProvider);
                   if (context.mounted) context.go('/sign-in');

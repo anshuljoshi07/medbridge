@@ -56,6 +56,7 @@ import 'link_status.dart' as _i1hij6nc;
 import 'patient.dart' as _ius4lr2t;
 import 'plan_item_row.dart' as _iwji8ji8;
 import 'plan_status.dart' as _iqzysob1;
+import 'push_device.dart' as _i6cxim7f;
 import 'question.dart' as _in6mynjk;
 import 'question_status.dart' as _ixi4rbc4;
 import 'recon_row.dart' as _i4zxqgb9;
@@ -87,6 +88,7 @@ export 'link_status.dart';
 export 'patient.dart';
 export 'plan_item_row.dart';
 export 'plan_status.dart';
+export 'push_device.dart';
 export 'question.dart';
 export 'question_status.dart';
 export 'recon_row.dart';
@@ -132,6 +134,7 @@ class Protocol extends _is.DatabaseSerializationManager
           _is.getType<_ius4lr2t.Patient>,
           _is.getType<_iwji8ji8.PlanItemRow>,
           _is.getType<_iqzysob1.PlanStatus>,
+          _is.getType<_i6cxim7f.PushDevice>,
           _is.getType<_in6mynjk.Question>,
           _is.getType<_ixi4rbc4.QuestionStatus>,
           _is.getType<_i4zxqgb9.ReconRow>,
@@ -163,6 +166,7 @@ class Protocol extends _is.DatabaseSerializationManager
           _is.getType<_ius4lr2t.Patient?>,
           _is.getType<_iwji8ji8.PlanItemRow?>,
           _is.getType<_iqzysob1.PlanStatus?>,
+          _is.getType<_i6cxim7f.PushDevice?>,
           _is.getType<_in6mynjk.Question?>,
           _is.getType<_ixi4rbc4.QuestionStatus?>,
           _is.getType<_i4zxqgb9.ReconRow?>,
@@ -219,6 +223,7 @@ class Protocol extends _is.DatabaseSerializationManager
           'Patient',
           'PlanItemRow',
           'PlanStatus',
+          'PushDevice',
           'Question',
           'QuestionStatus',
           'ReconRow',
@@ -1090,6 +1095,76 @@ class Protocol extends _is.DatabaseSerializationManager
       managed: true,
     ),
     _isp.TableDefinition(
+      name: 'push_device',
+      dartName: 'PushDevice',
+      schema: 'public',
+      module: 'medbridge',
+      columns: [
+        _isp.ColumnDefinition(
+          name: 'id',
+          columnType: _isp.ColumnType.bigint,
+          isNullable: false,
+          dartType: 'int?',
+          columnDefault: 'serial',
+        ),
+        _isp.ColumnDefinition(
+          name: 'userId',
+          columnType: _isp.ColumnType.uuid,
+          isNullable: false,
+          dartType: 'UuidValue',
+        ),
+        _isp.ColumnDefinition(
+          name: 'token',
+          columnType: _isp.ColumnType.text,
+          isNullable: false,
+          dartType: 'String',
+        ),
+        _isp.ColumnDefinition(
+          name: 'platform',
+          columnType: _isp.ColumnType.text,
+          isNullable: false,
+          dartType: 'String',
+        ),
+        _isp.ColumnDefinition(
+          name: 'updatedAt',
+          columnType: _isp.ColumnType.timestampWithoutTimeZone,
+          isNullable: false,
+          dartType: 'DateTime',
+          columnDefault: 'now',
+        ),
+      ],
+      foreignKeys: [],
+      indexes: [
+        _isp.IndexDefinition(
+          indexName: 'push_device_token_idx',
+          tableSpace: null,
+          elements: [
+            _isp.IndexElementDefinition(
+              type: _isp.IndexElementDefinitionType.column,
+              definition: 'token',
+            ),
+          ],
+          type: 'btree',
+          isUnique: true,
+          isPrimary: false,
+        ),
+        _isp.IndexDefinition(
+          indexName: 'push_device_user_idx',
+          tableSpace: null,
+          elements: [
+            _isp.IndexElementDefinition(
+              type: _isp.IndexElementDefinitionType.column,
+              definition: 'userId',
+            ),
+          ],
+          type: 'btree',
+          isUnique: false,
+          isPrimary: false,
+        ),
+      ],
+      managed: true,
+    ),
+    _isp.TableDefinition(
       name: 'question',
       dartName: 'Question',
       schema: 'public',
@@ -1475,6 +1550,9 @@ class Protocol extends _is.DatabaseSerializationManager
     if (t == _iqzysob1.PlanStatus) {
       return _iqzysob1.PlanStatus.fromJson(data) as T;
     }
+    if (t == _i6cxim7f.PushDevice) {
+      return _i6cxim7f.PushDevice.fromJson(data) as T;
+    }
     if (t == _in6mynjk.Question) {
       return _in6mynjk.Question.fromJson(data) as T;
     }
@@ -1576,6 +1654,9 @@ class Protocol extends _is.DatabaseSerializationManager
     }
     if (t == _is.getType<_iqzysob1.PlanStatus?>()) {
       return (data != null ? _iqzysob1.PlanStatus.fromJson(data) : null) as T;
+    }
+    if (t == _is.getType<_i6cxim7f.PushDevice?>()) {
+      return (data != null ? _i6cxim7f.PushDevice.fromJson(data) : null) as T;
     }
     if (t == _is.getType<_in6mynjk.Question?>()) {
       return (data != null ? _in6mynjk.Question.fromJson(data) : null) as T;
@@ -1730,6 +1811,7 @@ class Protocol extends _is.DatabaseSerializationManager
       _ius4lr2t.Patient => 'Patient',
       _iwji8ji8.PlanItemRow => 'PlanItemRow',
       _iqzysob1.PlanStatus => 'PlanStatus',
+      _i6cxim7f.PushDevice => 'PushDevice',
       _in6mynjk.Question => 'Question',
       _ixi4rbc4.QuestionStatus => 'QuestionStatus',
       _i4zxqgb9.ReconRow => 'ReconRow',
@@ -1802,6 +1884,8 @@ class Protocol extends _is.DatabaseSerializationManager
         return 'PlanItemRow';
       case _iqzysob1.PlanStatus():
         return 'PlanStatus';
+      case _i6cxim7f.PushDevice():
+        return 'PushDevice';
       case _in6mynjk.Question():
         return 'Question';
       case _ixi4rbc4.QuestionStatus():
@@ -1917,6 +2001,9 @@ class Protocol extends _is.DatabaseSerializationManager
     if (dataClassName == 'PlanStatus') {
       return deserialize<_iqzysob1.PlanStatus>(data['data']);
     }
+    if (dataClassName == 'PushDevice') {
+      return deserialize<_i6cxim7f.PushDevice>(data['data']);
+    }
     if (dataClassName == 'Question') {
       return deserialize<_in6mynjk.Question>(data['data']);
     }
@@ -1994,6 +2081,8 @@ class Protocol extends _is.DatabaseSerializationManager
         return _ius4lr2t.Patient.t;
       case _iwji8ji8.PlanItemRow:
         return _iwji8ji8.PlanItemRow.t;
+      case _i6cxim7f.PushDevice:
+        return _i6cxim7f.PushDevice.t;
       case _in6mynjk.Question:
         return _in6mynjk.Question.t;
       case _i4zxqgb9.ReconRow:

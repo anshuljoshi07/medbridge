@@ -40,19 +40,37 @@ class AttentionBanner extends StatelessWidget {
             children: [
               Icon(Severity.red.icon, color: c.red, size: d.iconL),
               SizedBox(width: d.gapM),
+              // "Review ›" sits under the message so that at large text
+              // sizes it can't squeeze the message to one letter per line.
               Expanded(
-                child: Text(
-                  l.needsAttention(count),
-                  style: Theme.of(
-                    context,
-                  ).textTheme.titleMedium?.copyWith(color: c.red),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      l.needsAttention(count),
+                      style: Theme.of(
+                        context,
+                      ).textTheme.titleMedium?.copyWith(color: c.red),
+                    ),
+                    SizedBox(height: d.gapXs),
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Flexible(
+                          child: Text(
+                            l.review,
+                            style: TextStyle(
+                              color: c.red,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                        Icon(Icons.chevron_right, color: c.red),
+                      ],
+                    ),
+                  ],
                 ),
               ),
-              Text(
-                l.review,
-                style: TextStyle(color: c.red, fontWeight: FontWeight.w700),
-              ),
-              Icon(Icons.chevron_right, color: c.red),
             ],
           ),
         ),

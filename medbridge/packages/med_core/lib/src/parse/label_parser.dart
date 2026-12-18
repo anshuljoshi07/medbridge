@@ -6,6 +6,7 @@ import 'package:med_core/src/parse/confidence.dart';
 import 'package:med_core/src/parse/lexicon.dart';
 import 'package:med_core/src/parse/ocr_types.dart';
 import 'package:med_core/src/parse/scan_draft.dart';
+import 'package:med_core/src/parse/strength_reader.dart';
 import 'package:med_core/src/parse/text_similarity.dart';
 import 'package:med_core/src/parse/vote.dart';
 import 'package:med_core/src/sig/sig_parser.dart';
@@ -52,8 +53,10 @@ ScanDraft parseLabel(
     (l) => lx.findInLine(l, limit: 1).isNotEmpty,
     orElse: () => lines.first,
   );
-  final strength =
-      Strength.tryParse(drugLine) ?? _firstStrength(lines.join(' \n '));
+  final fromDrugLine = readStrength(drugLine);
+  final (:strength, :repaired) = fromDrugLine.strength != null
+      ? fromDrugLine
+      : readStrength(lines.join(' \n '));
   final sigRaw = _sigText(lines);
   final sig = sigRaw.isEmpty ? null : parseSig(sigRaw, sigRules);
   final all = lines.join('\n');
@@ -68,6 +71,7 @@ ScanDraft parseLabel(
     sig: sig,
     conf: readConfidence(
       nameScore: top.score.clamp(0, 1).toDouble(),
+      strengthScore: repaired ? repairedStrengthCap(rules.config.confHigh) : 1,
       zeroRisk: strength?.zeroRisk ?? false,
       missingStrength: strength == null,
       singleFrame: vote.frames < 2,
@@ -146,8 +150,6 @@ LexMatch? _secondDistinct(List<LexMatch> c, LexMatch top, RuleSet rules) {
   }
   return null;
 }
-
-Strength? _firstStrength(String text) => Strength.tryParse(text);
 
 String _sigText(List<String> lines) {
   for (var i = 0; i < lines.length; i++) {

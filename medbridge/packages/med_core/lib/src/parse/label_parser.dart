@@ -60,13 +60,20 @@ ScanDraft parseLabel(
   final sigRaw = _sigText(lines);
   final sig = sigRaw.isEmpty ? null : parseSig(sigRaw, sigRules);
   final all = lines.join('\n');
+  // Form and release come from the product text only: "DR. A. SMITH" or a
+  // pharmacy name must not read as "delayed release".
+  final productText = [
+    drugLine,
+    for (final l in lines)
+      if (l != drugLine && !_anchor.hasMatch(l)) l,
+  ].join(' ');
   return ScanDraft(
     name: top.entry.name,
     rxcui: top.entry.tty == 'PLAN' ? null : top.entry.rxcui,
     ings: top.entry.ings,
     classIds: top.entry.atc4,
     strength: strength,
-    form: DoseForm.parse('$drugLine $all'),
+    form: DoseForm.parse(productText),
     sigRaw: sigRaw,
     sig: sig,
     conf: readConfidence(
@@ -75,6 +82,8 @@ ScanDraft parseLabel(
       zeroRisk: strength?.zeroRisk ?? false,
       missingStrength: strength == null,
       singleFrame: vote.frames < 2,
+      // One frame means no second read to vote a misread digit away.
+      doubtful: repaired || vote.frames < 2,
       config: rules.config,
     ),
     needsChoice: needsChoice,

@@ -13,6 +13,7 @@ workspace:
   - packages/med_demo_server
   - tools/synth_avs
   - tools/eval
+  - tools/med_tools
 
 
 # The phone's local store is encrypted (A9.3, A11): package:sqlite3 builds

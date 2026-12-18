@@ -43,6 +43,19 @@ PlanDraft parseAvs(
     final head = colon < 0 ? text : text.substring(0, colon);
     final header = _until.hasMatch(text) ? null : _headerOf(head, avs);
     var body = text;
+    if (header == null &&
+        section is! _EndSection &&
+        _looksLikeHeader(text, head, avs, b)) {
+      // A header we cannot read for sure ("KEP TAKIG:"): never let its items
+      // fall silently into the previous section, and don't lose them. Best
+      // guess, but every item under it needs the patient's check. (Ported
+      // from Weichen Zhang's eval findings.)
+      b.flush();
+      final guess = _nearestAction(head, avs);
+      if (guess != null) section = _ActionSection(guess);
+      if (section is _ActionSection) b.doubtfulAction = true;
+      continue;
+    }
     if (header != null) {
       b.flush();
       section = header;
@@ -115,6 +128,50 @@ bool _fuzzyStarts(String line, String header) {
   if (lineWords.length < words) return false;
   final prefix = lineWords.take(words).join(' ');
   return nameSimilarity(prefix, header) >= 0.8;
+}
+
+final _digit = RegExp(r'\d');
+final _letters = RegExp('[a-z]', caseSensitive: false);
+
+/// Minimum similarity for a best-guess section from a misread header.
+const double _headerGuessMin = 0.6;
+
+/// A line that reads like a section header but matched none for sure: no
+/// digits, no drug, not directions, short, and header-shaped (ends with a
+/// colon, ALL CAPS, mentions "medication", or resembles a known header).
+bool _looksLikeHeader(String text, String head, AvsRules avs, _AvsBuilder b) {
+  final t = deconfuseOcr(normalizeName(text));
+  if (t.isEmpty || _digit.hasMatch(t) || t.split(' ').length > 8) return false;
+  if (_brand.hasMatch(text) || _verbStart.matchAsPrefix(t) != null) {
+    return false;
+  }
+  if (b.looksLikeDrug(text)) return false;
+  final letters = _letters.allMatches(text).length;
+  final allCaps = letters >= 4 && text == text.toUpperCase();
+  return text.trimRight().endsWith(':') ||
+      allCaps ||
+      t.contains('medica') ||
+      _nearestAction(head, avs) != null;
+}
+
+/// The action whose header [text] most resembles (word-prefix similarity
+/// at least [_headerGuessMin]), or null.
+PlanAction? _nearestAction(String text, AvsRules avs) {
+  final words = deconfuseOcr(normalizeName(text)).split(' ');
+  PlanAction? best;
+  var bestScore = _headerGuessMin;
+  for (final e in avs.actions.entries) {
+    for (final h in e.value) {
+      final n = h.split(' ').length;
+      if (words.length < n) continue;
+      final score = nameSimilarity(words.take(n).join(' '), h);
+      if (score >= bestScore) {
+        bestScore = score;
+        best = e.key;
+      }
+    }
+  }
+  return best;
 }
 
 Set<String> _allergyTerms(String text, AvsRules avs) {

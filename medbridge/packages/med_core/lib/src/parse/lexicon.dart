@@ -85,6 +85,10 @@ final class Lexicon {
   /// for review, below the pre-fill band.
   static const saltOnlyScoreCap = 0.85;
 
+  /// Score taken off any salt-word hit, so a slightly misread drug name
+  /// never loses to its salt (from Weichen Zhang's eval findings).
+  static const saltPenalty = 0.15;
+
   /// The best [limit] entries for [query], highest score first. Total.
   List<LexMatch> match(String query, {int limit = 5}) {
     final q = normalizeName(query);
@@ -99,10 +103,7 @@ final class Lexicon {
       ..sort((a, b) => b.value.compareTo(a.value));
     final scored = [
       for (final e in pool.take(60))
-        (
-          entry: _entries[e.key],
-          score: nameSimilarity(q, _entries[e.key].name),
-        ),
+        (entry: _entries[e.key], score: _score(q, _entries[e.key])),
     ]..sort(_byScore);
     return scored.take(limit).toList();
   }
@@ -127,6 +128,13 @@ final class Lexicon {
       for (var i = 0; i + n <= words.length; i++) {
         final window = words.sublist(i, i + n).join(' ');
         for (var m in match(window, limit: 3)) {
+          // "losartan potassium": a salt after another word is a modifier
+          // of that word, not a medicine of its own.
+          if (i > 0 &&
+              _hasLetter.hasMatch(words[i - 1]) &&
+              saltWords.contains(m.entry.name)) {
+            continue;
+          }
           // "etoprolol SUCCINATE": a salt word on its own is almost always
           // the tail of a drug name OCR damaged or dropped, never a whole
           // product. Keep it for review, but never at a confidence that
@@ -155,9 +163,20 @@ List<LexMatch> _mergeHits(List<LexMatch> hits, int limit) {
   return (best.values.toList()..sort(_byScore)).take(limit).toList();
 }
 
+/// Best first; on equal scores the longer name wins ("potassium chloride"
+/// over "potassium"), then alphabetical for determinism.
 int _byScore(LexMatch a, LexMatch b) {
   final c = b.score.compareTo(a.score);
-  return c != 0 ? c : a.entry.name.compareTo(b.entry.name);
+  if (c != 0) return c;
+  final l = b.entry.name.length.compareTo(a.entry.name.length);
+  return l != 0 ? l : a.entry.name.compareTo(b.entry.name);
+}
+
+final _hasLetter = RegExp('[a-z]');
+
+double _score(String query, LexEntry e) {
+  final s = nameSimilarity(query, e.name);
+  return Lexicon.saltWords.contains(e.name) ? s - Lexicon.saltPenalty : s;
 }
 
 LexEntry? _entryFromTsv(String line) {

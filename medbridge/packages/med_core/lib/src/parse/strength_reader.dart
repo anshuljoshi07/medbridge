@@ -16,6 +16,11 @@ final _confusedNumber = RegExp(
   caseSensitive: false,
 );
 
+final _zeroStrength = RegExp(
+  r'(?<![a-z\d.])0+(?:\.0+)?\s?(?:mg|mcg|µg|ug|g|ml|units?|iu|u|meq|%)(?![a-z])',
+  caseSensitive: false,
+);
+
 const _lookAlike = {'o': '0', 'i': '1', 'l': '1', 's': '5', 'b': '8'};
 
 /// Reads the first strength in [text], undoing OCR digit confusions only
@@ -23,6 +28,9 @@ const _lookAlike = {'o': '0', 'i': '1', 'l': '1', 's': '5', 'b': '8'};
 StrengthRead readStrength(String text) {
   final direct = Strength.tryParse(text);
   if (direct != null) return (strength: direct, repaired: direct.unit == 'g');
+  // A zero strength ("0 mg") is no strength, and the read is in doubt: the
+  // patient is asked to check it.
+  if (_zeroStrength.hasMatch(text)) return (strength: null, repaired: true);
   final fixed = text.replaceAllMapped(
     _confusedNumber,
     (m) => m[1]!.split('').map((c) => _lookAlike[c.toLowerCase()] ?? c).join(),

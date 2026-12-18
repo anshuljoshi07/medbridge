@@ -12,7 +12,7 @@ step() { printf '\n▶ %s\n' "$1"; }
 # Local dev/test secrets (git-ignored); created once if missing.
 "$M/medbridge_server/tool/gen_passwords.sh" >/dev/null
 
-step "med_core: format, analyze, 1,483 rule/parser tests"
+step "med_core: format, analyze, 1,502 rule/parser tests"
 (cd "$M/packages/med_core" && ./tool/check.sh | tail -1)
 
 step "med_ui: analyze + design-system tests"
@@ -23,6 +23,9 @@ step "server: analyze + B10 end-to-end tests (embedded Postgres)"
 
 step "browser demo server: analyze + parity tests"
 (cd "$M/packages/med_demo_server" && dart analyze --fatal-infos && dart test | tail -1)
+
+step "Weichen's eval tools (med_tools): format, analyze, tests"
+(cd "$M/tools/med_tools" && ./tool/check.sh | tail -1)
 
 step "synth + eval tools: analyze, tests, A12 metrics (fails on any silent-wrong)"
 (cd "$M/tools/synth_avs" && dart analyze --fatal-infos && dart test | tail -1)
